@@ -1,0 +1,100 @@
+---
+title: "Update Customer"
+api: "PATCH /customers/{customerId}"
+description: "Updates an existing customer"
+---
+
+<ParamField path="customerId" type="string" required>
+  The customer ID (e.g., `cus_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="email" type="string">
+  Customer's email address
+</ParamField>
+
+<ParamField body="name" type="string">
+  Customer's full name
+</ParamField>
+
+<ParamField body="phone" type="string">
+  Customer's phone number
+</ParamField>
+
+<ParamField body="companyName" type="string">
+  Company or business name
+</ParamField>
+
+<ParamField body="taxId" type="string">
+  Tax identification number
+</ParamField>
+
+<ParamField body="billingAddress" type="object">
+  Customer's billing address
+  <Expandable title="properties">
+    <ParamField body="line1" type="string">Address line 1</ParamField>
+    <ParamField body="line2" type="string">Address line 2</ParamField>
+    <ParamField body="city" type="string">City</ParamField>
+    <ParamField body="state" type="string">State or province</ParamField>
+    <ParamField body="postalCode" type="string">ZIP or postal code</ParamField>
+    <ParamField body="country" type="string">ISO 3166-1 alpha-2 country code</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John Smith",
+    "metadata": {
+      "plan": "enterprise",
+      "accountManager": "jane@company.com"
+    }
+  }'
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.update("cus_xxxxxxxx", {
+  name: "John Smith",
+  metadata: {
+    plan: "enterprise",
+    accountManager: "jane@company.com",
+  },
+});
+```
+
+```python Python
+customer = revkeen.customers.update(
+    "cus_xxxxxxxx",
+    name="John Smith",
+    metadata={
+        "plan": "enterprise",
+        "account_manager": "jane@company.com",
+    },
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "john@example.com",
+    "name": "John Smith",
+    "companyName": "Acme Inc",
+    "metadata": {
+      "plan": "enterprise",
+      "accountManager": "jane@company.com"
+    },
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

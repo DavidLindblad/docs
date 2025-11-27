@@ -1,0 +1,289 @@
+---
+title: "Webhooks Overview"
+description: "Receive real-time notifications when events occur in RevKeen"
+---
+
+Webhooks enable your application to receive real-time HTTP notifications when events occur in your RevKeen account. Instead of polling the API, webhooks push data to you.
+
+## How Webhooks Work
+
+1. **Configure an endpoint** — Register a URL in your dashboard
+2. **Event occurs** — Something happens (payment, subscription change, etc.)
+3. **RevKeen sends POST** — We send a JSON payload to your URL
+4. **You respond** — Return `200 OK` to acknowledge receipt
+5. **We retry if needed** — Failed deliveries are retried automatically
+
+## Webhook Payload
+
+All webhooks have a consistent structure:
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.paid",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "paid",
+    "totalMinor": 9900,
+    "currency": "USD"
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | string | Unique event identifier |
+| `type` | string | Event type |
+| `created` | string | ISO 8601 timestamp |
+| `data` | object | Event payload (varies by type) |
+
+## Setting Up Webhooks
+
+### Via Dashboard
+
+1. Go to **Settings** → **Webhooks** in your [dashboard](https://app.revkeen.com/settings/webhooks)
+2. Click **Add Endpoint**
+3. Enter your endpoint URL
+4. Select events to subscribe to
+5. Copy the signing secret for verification
+
+### Via API
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/webhooks" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://yourapp.com/webhooks/revkeen",
+    "events": ["invoice.paid", "subscription.created", "subscription.cancelled"]
+  }'
+```
+
+```typescript TypeScript
+const webhook = await revkeen.webhooks.create({
+  url: 'https://yourapp.com/webhooks/revkeen',
+  events: [
+    'invoice.paid',
+    'subscription.created',
+    'subscription.cancelled',
+  ],
+});
+
+// Store the signing secret securely
+console.log(webhook.data.secret);
+```
+
+```python Python
+webhook = client.webhooks.create(
+    url="https://yourapp.com/webhooks/revkeen",
+    events=[
+        "invoice.paid",
+        "subscription.created",
+        "subscription.cancelled"
+    ]
+)
+
+# Store the signing secret securely
+print(webhook.data.secret)
+```
+
+</CodeGroup>
+
+## Verifying Signatures
+
+Always verify webhook signatures to ensure requests are from RevKeen:
+
+### Signature Header
+
+Every webhook includes a `X-RevKeen-Signature` header:
+
+```
+X-RevKeen-Signature: t=1673856000,v1=5d2c67...abc123
+```
+
+### Verification Process
+
+1. Extract the timestamp (`t`) and signature (`v1`)
+2. Prepare the signed payload: `timestamp.body`
+3. Compute HMAC-SHA256 with your signing secret
+4. Compare signatures
+
+### TypeScript Example
+
+```typescript
+import crypto from 'crypto';
+
+function verifyWebhook(
+  payload: string,
+  signature: string,
+  secret: string
+): boolean {
+  const [timestamp, sig] = signature.split(',').map(s => s.split('=')[1]);
+  
+  // Reject old timestamps (>5 minutes)
+  const age = Date.now() - parseInt(timestamp) * 1000;
+  if (age > 300000) {
+    throw new Error('Webhook timestamp too old');
+  }
+  
+  // Compute expected signature
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(`${timestamp}.${payload}`)
+    .digest('hex');
+  
+  // Constant-time comparison
+  return crypto.timingSafeEqual(
+    Buffer.from(sig),
+    Buffer.from(expected)
+  );
+}
+
+// Express.js example
+app.post('/webhooks/revkeen', express.raw({ type: 'application/json' }), (req, res) => {
+  const signature = req.headers['x-revkeen-signature'] as string;
+  const payload = req.body.toString();
+  
+  try {
+    if (!verifyWebhook(payload, signature, process.env.WEBHOOK_SECRET!)) {
+      return res.status(401).send('Invalid signature');
+    }
+    
+    const event = JSON.parse(payload);
+    
+    // Handle the event
+    switch (event.type) {
+      case 'invoice.paid':
+        handleInvoicePaid(event.data);
+        break;
+      case 'subscription.cancelled':
+        handleSubscriptionCancelled(event.data);
+        break;
+    }
+    
+    res.json({ received: true });
+  } catch (err) {
+    res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+});
+```
+
+### Python Example
+
+```python
+import hmac
+import hashlib
+import time
+
+def verify_webhook(payload: str, signature: str, secret: str) -> bool:
+    parts = dict(p.split('=') for p in signature.split(','))
+    timestamp = parts['t']
+    sig = parts['v1']
+    
+    # Reject old timestamps (>5 minutes)
+    age = time.time() - int(timestamp)
+    if age > 300:
+        raise ValueError('Webhook timestamp too old')
+    
+    # Compute expected signature
+    expected = hmac.new(
+        secret.encode(),
+        f'{timestamp}.{payload}'.encode(),
+        hashlib.sha256
+    ).hexdigest()
+    
+    # Constant-time comparison
+    return hmac.compare_digest(sig, expected)
+
+# FastAPI example
+from fastapi import FastAPI, Request, HTTPException
+
+@app.post('/webhooks/revkeen')
+async def webhook_handler(request: Request):
+    signature = request.headers.get('x-revkeen-signature')
+    payload = await request.body()
+    
+    if not verify_webhook(payload.decode(), signature, WEBHOOK_SECRET):
+        raise HTTPException(status_code=401, detail='Invalid signature')
+    
+    event = json.loads(payload)
+    
+    if event['type'] == 'invoice.paid':
+        await handle_invoice_paid(event['data'])
+    elif event['type'] == 'subscription.cancelled':
+        await handle_subscription_cancelled(event['data'])
+    
+    return {'received': True}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Respond quickly">
+    Return `200 OK` as soon as possible. Process events asynchronously using a queue.
+  </Accordion>
+  
+  <Accordion title="Handle duplicates">
+    Events may be delivered multiple times. Use the event `id` for idempotency.
+  </Accordion>
+  
+  <Accordion title="Verify signatures">
+    Always verify `X-RevKeen-Signature` to ensure webhooks are authentic.
+  </Accordion>
+  
+  <Accordion title="Use HTTPS">
+    Only register HTTPS endpoints. HTTP endpoints will be rejected.
+  </Accordion>
+  
+  <Accordion title="Log everything">
+    Log incoming webhooks for debugging and audit purposes.
+  </Accordion>
+  
+  <Accordion title="Test with CLI">
+    Use `revkeen webhook test` to send test events to your local endpoint.
+  </Accordion>
+</AccordionGroup>
+
+## Retry Policy
+
+If your endpoint doesn't return `2xx`:
+
+| Attempt | Delay |
+|---------|-------|
+| 1 | Immediate |
+| 2 | 5 minutes |
+| 3 | 30 minutes |
+| 4 | 2 hours |
+| 5 | 8 hours |
+| 6 | 24 hours |
+
+After 6 failed attempts, the event is marked as failed. View failed events in your dashboard.
+
+## Event Types
+
+<Card title="Event Catalog" icon="list" href="/webhooks/events">
+  See all available webhook events and their payloads
+</Card>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card
+    title="Event Catalog"
+    icon="list"
+    href="/webhooks/events"
+  >
+    Complete list of webhook events
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/webhooks/list"
+  >
+    Webhook endpoint management API
+  </Card>
+</CardGroup>

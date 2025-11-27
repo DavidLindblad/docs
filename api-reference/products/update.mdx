@@ -1,0 +1,83 @@
+---
+title: "Update Product"
+api: "PATCH /products/{productId}"
+description: "Updates an existing product"
+---
+
+<ParamField path="productId" type="string" required>
+  The product ID (e.g., `prod_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="name" type="string">
+  Product name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Product description
+</ParamField>
+
+<ParamField body="amountMinor" type="integer">
+  Price in minor units (cents)
+</ParamField>
+
+<ParamField body="isActive" type="boolean">
+  Whether the product is active and available for purchase
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<Note>
+Price changes only affect new subscriptions. Existing subscriptions will continue at their original price until renewal or manual update.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/products/prod_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amountMinor": 5900,
+    "description": "Updated professional features"
+  }'
+```
+
+```typescript TypeScript
+const product = await revkeen.products.update("prod_xxxxxxxx", {
+  amountMinor: 5900,
+  description: "Updated professional features",
+});
+```
+
+```python Python
+product = revkeen.products.update(
+    "prod_xxxxxxxx",
+    amount_minor=5900,
+    description="Updated professional features",
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "prod_xxxxxxxx",
+    "name": "Pro Plan",
+    "description": "Updated professional features",
+    "kind": "subscription",
+    "pricingModel": "recurring",
+    "amountMinor": 5900,
+    "currency": "USD",
+    "interval": "month",
+    "intervalCount": 1,
+    "trialDays": 14,
+    "isActive": true,
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

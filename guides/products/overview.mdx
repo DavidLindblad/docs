@@ -1,0 +1,345 @@
+---
+title: "Products Overview"
+description: "Create and manage products with flexible pricing models"
+---
+
+Products represent what you sell—services, subscriptions, or one-time purchases. Each product can have multiple pricing configurations to support different billing models.
+
+## Product Object
+
+```json
+{
+  "id": "prod_xxxxxxxx",
+  "productId": "pro_monthly",
+  "name": "Pro Plan",
+  "description": "Full access to all features",
+  "kind": "subscription",
+  "pricingModel": "recurring",
+  "amountMinor": 2900,
+  "currency": "USD",
+  "interval": "month",
+  "intervalCount": 1,
+  "trialDays": 14,
+  "isActive": true,
+  "metadata": {},
+  "createdAt": "2025-01-15T10:30:00Z",
+  "updatedAt": "2025-01-15T10:30:00Z"
+}
+```
+
+## Product Kinds
+
+| Kind | Description | Use Case |
+|------|-------------|----------|
+| `one_time` | Single purchase | Products, services, setup fees |
+| `subscription` | Recurring billing | SaaS plans, memberships |
+
+## Pricing Models
+
+| Model | Description |
+|-------|-------------|
+| `flat` | Fixed price, no variations |
+| `recurring` | Repeating charges on an interval |
+| `usage` | Metered billing based on consumption |
+| `tiered` | Volume-based pricing tiers |
+
+## Billing Intervals
+
+For recurring products, specify the billing frequency:
+
+| Interval | Description |
+|----------|-------------|
+| `day` | Daily billing |
+| `week` | Weekly billing |
+| `month` | Monthly billing |
+| `quarter` | Every 3 months |
+| `half_year` | Every 6 months |
+| `year` | Annual billing |
+
+Use `intervalCount` to customize the period (e.g., `interval: "month"` + `intervalCount: 3` = quarterly).
+
+## Creating Products
+
+### One-Time Product
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/products" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": "setup_fee",
+    "name": "Setup Fee",
+    "description": "One-time onboarding and setup",
+    "kind": "one_time",
+    "pricingModel": "flat",
+    "amountMinor": 9900,
+    "currency": "USD"
+  }'
+```
+
+```typescript TypeScript
+const product = await revkeen.products.create({
+  productId: 'setup_fee',
+  name: 'Setup Fee',
+  description: 'One-time onboarding and setup',
+  kind: 'one_time',
+  pricingModel: 'flat',
+  amountMinor: 9900, // $99.00
+  currency: 'USD',
+});
+```
+
+```python Python
+product = client.products.create(
+    product_id="setup_fee",
+    name="Setup Fee",
+    description="One-time onboarding and setup",
+    kind="one_time",
+    pricing_model="flat",
+    amount_minor=9900,
+    currency="USD"
+)
+```
+
+</CodeGroup>
+
+### Subscription Product
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/products" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": "pro_monthly",
+    "name": "Pro Plan",
+    "description": "Full access to all features",
+    "kind": "subscription",
+    "pricingModel": "recurring",
+    "amountMinor": 2900,
+    "currency": "USD",
+    "interval": "month",
+    "intervalCount": 1,
+    "trialDays": 14
+  }'
+```
+
+```typescript TypeScript
+const product = await revkeen.products.create({
+  productId: 'pro_monthly',
+  name: 'Pro Plan',
+  description: 'Full access to all features',
+  kind: 'subscription',
+  pricingModel: 'recurring',
+  amountMinor: 2900,
+  currency: 'USD',
+  interval: 'month',
+  intervalCount: 1,
+  trialDays: 14,
+});
+```
+
+```python Python
+product = client.products.create(
+    product_id="pro_monthly",
+    name="Pro Plan",
+    description="Full access to all features",
+    kind="subscription",
+    pricing_model="recurring",
+    amount_minor=2900,
+    currency="USD",
+    interval="month",
+    interval_count=1,
+    trial_days=14
+)
+```
+
+</CodeGroup>
+
+### Annual Product with Discount
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/products" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": "pro_yearly",
+    "name": "Pro Plan (Annual)",
+    "description": "Full access - save 20% with annual billing",
+    "kind": "subscription",
+    "pricingModel": "recurring",
+    "amountMinor": 27800,
+    "currency": "USD",
+    "interval": "year",
+    "intervalCount": 1
+  }'
+```
+
+```typescript TypeScript
+const product = await revkeen.products.create({
+  productId: 'pro_yearly',
+  name: 'Pro Plan (Annual)',
+  description: 'Full access - save 20% with annual billing',
+  kind: 'subscription',
+  pricingModel: 'recurring',
+  amountMinor: 27800, // $278.00 (vs $348 monthly)
+  currency: 'USD',
+  interval: 'year',
+  intervalCount: 1,
+});
+```
+
+```python Python
+product = client.products.create(
+    product_id="pro_yearly",
+    name="Pro Plan (Annual)",
+    description="Full access - save 20% with annual billing",
+    kind="subscription",
+    pricing_model="recurring",
+    amount_minor=27800,
+    currency="USD",
+    interval="year",
+    interval_count=1
+)
+```
+
+</CodeGroup>
+
+## Updating Products
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/products/prod_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Pro Plan (Updated)",
+    "description": "Now with more features!"
+  }'
+```
+
+```typescript TypeScript
+const product = await revkeen.products.update('prod_xxxxxxxx', {
+  name: 'Pro Plan (Updated)',
+  description: 'Now with more features!',
+});
+```
+
+```python Python
+product = client.products.update(
+    "prod_xxxxxxxx",
+    name="Pro Plan (Updated)",
+    description="Now with more features!"
+)
+```
+
+</CodeGroup>
+
+<Warning>
+  Changing the `amountMinor` on a product doesn't affect existing subscriptions. Existing subscribers will continue at their original price until they upgrade or renew.
+</Warning>
+
+## Listing Products
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/products?limit=20&isActive=true" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const products = await revkeen.products.list({
+  limit: 20,
+  isActive: true,
+});
+```
+
+```python Python
+products = client.products.list(limit=20, is_active=True)
+```
+
+</CodeGroup>
+
+### Query Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `limit` | integer | Results per page (max 100) |
+| `page` | integer | Page number |
+| `kind` | string | Filter by `one_time` or `subscription` |
+| `isActive` | boolean | Filter active/inactive products |
+
+## Deactivating Products
+
+Rather than deleting products (which would break historical data), deactivate them:
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/products/prod_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"isActive": false}'
+```
+
+```typescript TypeScript
+await revkeen.products.update('prod_xxxxxxxx', {
+  isActive: false,
+});
+```
+
+```python Python
+client.products.update("prod_xxxxxxxx", is_active=False)
+```
+
+</CodeGroup>
+
+<Info>
+  Deactivated products can't be used for new purchases but remain visible for reporting on historical transactions.
+</Info>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use meaningful product IDs">
+    Use descriptive `productId` values like `pro_monthly`, `enterprise_yearly`, or `starter_v2`. This makes it easier to identify products in your code.
+  </Accordion>
+  
+  <Accordion title="Version your products">
+    When making significant changes, create a new product version (e.g., `pro_v2`) rather than modifying existing products. This preserves data integrity.
+  </Accordion>
+  
+  <Accordion title="Include trial periods">
+    Use `trialDays` to offer free trials. Customers won't be charged until the trial ends.
+  </Accordion>
+  
+  <Accordion title="Offer annual discounts">
+    Create separate annual products with discounts to incentivize longer commitments and improve retention.
+  </Accordion>
+</AccordionGroup>
+
+## Related Guides
+
+<CardGroup cols={2}>
+  <Card
+    title="Discounts"
+    icon="percent"
+    href="/guides/products/discounts"
+  >
+    Apply discounts and coupons to products
+  </Card>
+  <Card
+    title="Subscriptions"
+    icon="repeat"
+    href="/guides/subscriptions/overview"
+  >
+    Create subscriptions using products
+  </Card>
+</CardGroup>

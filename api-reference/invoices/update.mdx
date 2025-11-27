@@ -1,0 +1,70 @@
+---
+title: "Update Invoice"
+api: "PATCH /invoices/{invoiceId}"
+description: "Updates an existing invoice (draft only)"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="dueDate" type="string">
+  ISO 8601 due date
+</ParamField>
+
+<ParamField body="memo" type="string">
+  Internal memo or notes
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<Warning>
+Only invoices in `draft` status can be updated. Finalized invoices cannot be modified.
+</Warning>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dueDate": "2024-03-01T00:00:00Z",
+    "memo": "Updated payment terms"
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.update("inv_xxxxxxxx", {
+  dueDate: "2024-03-01T00:00:00Z",
+  memo: "Updated payment terms",
+});
+```
+
+```python Python
+invoice = revkeen.invoices.update(
+    "inv_xxxxxxxx",
+    due_date="2024-03-01T00:00:00Z",
+    memo="Updated payment terms",
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "draft",
+    "currency": "USD",
+    "totalMinor": 5292,
+    "dueDate": "2024-03-01T00:00:00Z",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

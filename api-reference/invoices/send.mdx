@@ -1,0 +1,48 @@
+---
+title: "Send Invoice"
+api: "POST /invoices/{invoiceId}/send"
+description: "Sends an approved invoice to the customer"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<Note>
+This emails the invoice to the customer and moves the status to `sent`. The customer will receive a payment link to complete the payment.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/send" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.send("inv_xxxxxxxx");
+```
+
+```python Python
+invoice = revkeen.invoices.send("inv_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "sent",
+    "currency": "USD",
+    "totalMinor": 5292,
+    "amountDueMinor": 5292,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "sentAt": "2024-01-16T14:30:00Z",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-16T14:30:00Z"
+  }
+}
+```
+</ResponseExample>

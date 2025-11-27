@@ -1,0 +1,43 @@
+---
+title: "Retrieve Webhook Endpoint"
+api: "GET /webhooks/{webhookId}"
+description: "Retrieves a webhook endpoint by ID"
+---
+
+<ParamField path="webhookId" type="string" required>
+  The webhook endpoint ID (e.g., `whk_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/webhooks/whk_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const webhook = await revkeen.webhooks.retrieve("whk_xxxxxxxx");
+```
+
+```python Python
+webhook = revkeen.webhooks.retrieve("whk_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "whk_xxxxxxxx",
+    "url": "https://example.com/webhooks/revkeen",
+    "events": [
+      "invoice.paid",
+      "subscription.created",
+      "subscription.cancelled"
+    ],
+    "isActive": true,
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

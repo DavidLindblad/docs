@@ -1,0 +1,156 @@
+---
+title: "Create Invoice"
+api: "POST /invoices"
+description: "Creates a new invoice"
+---
+
+<ParamField body="customerId" type="string" required>
+  The customer ID
+</ParamField>
+
+<ParamField body="currency" type="string" required>
+  ISO 4217 currency code (e.g., `USD`, `EUR`)
+</ParamField>
+
+<ParamField body="lineItems" type="array" required>
+  Invoice line items
+  <Expandable title="line item properties">
+    <ParamField body="description" type="string" required>
+      Line item description
+    </ParamField>
+    <ParamField body="quantity" type="number" required>
+      Quantity
+    </ParamField>
+    <ParamField body="unitAmountMinor" type="integer" required>
+      Unit price in minor units (cents)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="dueDate" type="string">
+  ISO 8601 due date
+</ParamField>
+
+<ParamField body="taxRate" type="number">
+  Tax rate as decimal (e.g., 0.08 for 8%)
+</ParamField>
+
+<ParamField body="discountMinor" type="integer">
+  Discount amount in minor units
+</ParamField>
+
+<ParamField body="memo" type="string">
+  Internal memo or notes
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "currency": "USD",
+    "dueDate": "2024-02-15T00:00:00Z",
+    "taxRate": 0.08,
+    "lineItems": [
+      {
+        "description": "Pro Plan - Monthly",
+        "quantity": 1,
+        "unitAmountMinor": 4900
+      },
+      {
+        "description": "Additional Users (5)",
+        "quantity": 5,
+        "unitAmountMinor": 1000
+      }
+    ]
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.create({
+  customerId: "cus_xxxxxxxx",
+  currency: "USD",
+  dueDate: "2024-02-15T00:00:00Z",
+  taxRate: 0.08,
+  lineItems: [
+    {
+      description: "Pro Plan - Monthly",
+      quantity: 1,
+      unitAmountMinor: 4900,
+    },
+    {
+      description: "Additional Users (5)",
+      quantity: 5,
+      unitAmountMinor: 1000,
+    },
+  ],
+});
+```
+
+```python Python
+invoice = revkeen.invoices.create(
+    customer_id="cus_xxxxxxxx",
+    currency="USD",
+    due_date="2024-02-15T00:00:00Z",
+    tax_rate=0.08,
+    line_items=[
+        {
+            "description": "Pro Plan - Monthly",
+            "quantity": 1,
+            "unit_amount_minor": 4900,
+        },
+        {
+            "description": "Additional Users (5)",
+            "quantity": 5,
+            "unit_amount_minor": 1000,
+        },
+    ],
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0002",
+    "customerId": "cus_xxxxxxxx",
+    "status": "draft",
+    "currency": "USD",
+    "subtotalMinor": 9900,
+    "taxMinor": 792,
+    "discountMinor": 0,
+    "totalMinor": 10692,
+    "amountPaidMinor": 0,
+    "amountDueMinor": 10692,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "lineItems": [
+      {
+        "id": "li_xxxxxxxx",
+        "description": "Pro Plan - Monthly",
+        "quantity": 1,
+        "unitAmountMinor": 4900,
+        "totalMinor": 4900
+      },
+      {
+        "id": "li_yyyyyyyy",
+        "description": "Additional Users (5)",
+        "quantity": 5,
+        "unitAmountMinor": 1000,
+        "totalMinor": 5000
+      }
+    ],
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

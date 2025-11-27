@@ -1,0 +1,49 @@
+---
+title: "Expire Checkout Session"
+api: "POST /checkout-sessions/{sessionId}/expire"
+description: "Expires an open checkout session"
+---
+
+<ParamField path="sessionId" type="string" required>
+  The checkout session ID (e.g., `chk_xxxxxxxx`)
+</ParamField>
+
+<Note>
+Expiring a session makes the checkout URL invalid. Customers visiting the URL will see an error message. Only sessions with `open` status can be expired.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/checkout-sessions/chk_xxxxxxxx/expire" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const session = await revkeen.checkoutSessions.expire("chk_xxxxxxxx");
+```
+
+```python Python
+session = revkeen.checkout_sessions.expire("chk_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "chk_xxxxxxxx",
+    "url": "https://checkout.revkeen.com/c/chk_xxxxxxxx",
+    "status": "expired",
+    "mode": "subscription",
+    "productId": "prod_xxxxxxxx",
+    "amountMinor": 4900,
+    "currency": "USD",
+    "successUrl": "https://example.com/success?session_id=chk_xxxxxxxx",
+    "cancelUrl": "https://example.com/cancel",
+    "expiresAt": "2024-01-15T14:30:00Z",
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

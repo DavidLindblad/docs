@@ -1,0 +1,324 @@
+---
+title: "SDKs Overview"
+description: "Official RevKeen SDK libraries for TypeScript and Python"
+---
+
+RevKeen provides official SDK libraries to make API integration easier. Our SDKs are generated from our OpenAPI specification using [Stainless](https://stainless.com), ensuring they're always up-to-date and type-safe.
+
+## Available SDKs
+
+<CardGroup cols={2}>
+  <Card
+    title="TypeScript / JavaScript"
+    icon="js"
+    href="/sdks/typescript"
+  >
+    `@revkeen/sdk` on npm
+    
+    For Node.js, Deno, Bun, and browser environments
+  </Card>
+  <Card
+    title="Python"
+    icon="python"
+    href="/sdks/python"
+  >
+    `revkeen` on PyPI
+    
+    For Python 3.8+ with async/await support
+  </Card>
+</CardGroup>
+
+## Why Use an SDK?
+
+<AccordionGroup>
+  <Accordion title="Type Safety">
+    Full TypeScript types and Python type hints for all API operations. Catch errors at compile time.
+  </Accordion>
+  
+  <Accordion title="Automatic Retries">
+    Built-in retry logic with exponential backoff for transient errors.
+  </Accordion>
+  
+  <Accordion title="Pagination Helpers">
+    Easily iterate through paginated results with auto-pagination.
+  </Accordion>
+  
+  <Accordion title="Webhook Verification">
+    Built-in helpers to verify webhook signatures.
+  </Accordion>
+  
+  <Accordion title="Error Handling">
+    Structured error types for better error handling.
+  </Accordion>
+</AccordionGroup>
+
+## Quick Comparison
+
+| Feature | TypeScript | Python |
+|---------|------------|--------|
+| Package | `@revkeen/sdk` | `revkeen` |
+| Version | 1.x | 1.x |
+| Async | Promises | async/await |
+| Types | TypeScript | Type hints |
+| Runtime | Node.js 18+, Deno, Bun | Python 3.8+ |
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @revkeen/sdk
+```
+
+```bash pnpm
+pnpm add @revkeen/sdk
+```
+
+```bash yarn
+yarn add @revkeen/sdk
+```
+
+```bash pip
+pip install revkeen
+```
+
+```bash poetry
+poetry add revkeen
+```
+
+</CodeGroup>
+
+## Basic Usage
+
+<CodeGroup>
+
+```typescript TypeScript
+import RevKeen from '@revkeen/sdk';
+
+const client = new RevKeen({
+  apiKey: process.env.REVKEEN_API_KEY,
+});
+
+// List customers
+const customers = await client.customers.list();
+
+// Create a customer
+const customer = await client.customers.create({
+  email: 'john@example.com',
+  name: 'John Doe',
+});
+
+// Create a subscription
+const subscription = await client.subscriptions.create({
+  customerId: customer.data.id,
+  productId: 'prod_xxxxxxxx',
+});
+```
+
+```python Python
+from revkeen import RevKeen
+import os
+
+client = RevKeen(api_key=os.environ["REVKEEN_API_KEY"])
+
+# List customers
+customers = client.customers.list()
+
+# Create a customer
+customer = client.customers.create(
+    email="john@example.com",
+    name="John Doe"
+)
+
+# Create a subscription
+subscription = client.subscriptions.create(
+    customer_id=customer.data.id,
+    product_id="prod_xxxxxxxx"
+)
+```
+
+</CodeGroup>
+
+## SDK Features
+
+### Auto-Pagination
+
+Easily iterate through all results:
+
+<CodeGroup>
+
+```typescript TypeScript
+// Iterate through all customers
+for await (const customer of client.customers.list()) {
+  console.log(customer.id, customer.email);
+}
+
+// Or get all at once
+const allCustomers = await client.customers.list().all();
+```
+
+```python Python
+# Iterate through all customers
+async for customer in client.customers.list():
+    print(customer.id, customer.email)
+
+# Or get all at once (sync)
+all_customers = list(client.customers.list())
+```
+
+</CodeGroup>
+
+### Error Handling
+
+<CodeGroup>
+
+```typescript TypeScript
+import RevKeen, { 
+  RevKeenError,
+  NotFoundError,
+  ValidationError,
+  RateLimitError 
+} from '@revkeen/sdk';
+
+try {
+  const customer = await client.customers.retrieve('invalid');
+} catch (error) {
+  if (error instanceof NotFoundError) {
+    console.log('Customer not found');
+  } else if (error instanceof ValidationError) {
+    console.log('Validation failed:', error.details);
+  } else if (error instanceof RateLimitError) {
+    console.log('Rate limited, retry after:', error.retryAfter);
+  } else if (error instanceof RevKeenError) {
+    console.log('API error:', error.message);
+  }
+}
+```
+
+```python Python
+from revkeen import RevKeen
+from revkeen.errors import (
+    RevKeenError,
+    NotFoundError,
+    ValidationError,
+    RateLimitError
+)
+
+try:
+    customer = client.customers.retrieve("invalid")
+except NotFoundError:
+    print("Customer not found")
+except ValidationError as e:
+    print(f"Validation failed: {e.details}")
+except RateLimitError as e:
+    print(f"Rate limited, retry after: {e.retry_after}")
+except RevKeenError as e:
+    print(f"API error: {e.message}")
+```
+
+</CodeGroup>
+
+### Webhook Verification
+
+<CodeGroup>
+
+```typescript TypeScript
+import { verifyWebhook } from '@revkeen/sdk/webhooks';
+
+app.post('/webhooks', async (req, res) => {
+  const payload = req.body;
+  const signature = req.headers['x-revkeen-signature'];
+  
+  const event = verifyWebhook(payload, signature, process.env.WEBHOOK_SECRET);
+  
+  // Handle the verified event
+  switch (event.type) {
+    case 'invoice.paid':
+      await handleInvoicePaid(event.data);
+      break;
+  }
+  
+  res.json({ received: true });
+});
+```
+
+```python Python
+from revkeen.webhooks import verify_webhook
+
+@app.post("/webhooks")
+async def webhook_handler(request: Request):
+    payload = await request.body()
+    signature = request.headers["x-revkeen-signature"]
+    
+    event = verify_webhook(payload, signature, WEBHOOK_SECRET)
+    
+    # Handle the verified event
+    if event.type == "invoice.paid":
+        await handle_invoice_paid(event.data)
+    
+    return {"received": True}
+```
+
+</CodeGroup>
+
+## Configuration Options
+
+<CodeGroup>
+
+```typescript TypeScript
+const client = new RevKeen({
+  apiKey: 'rk_live_xxx',
+  
+  // Optional configurations
+  baseUrl: 'https://api.revkeen.com',  // Custom base URL
+  timeout: 30000,                       // Request timeout (ms)
+  maxRetries: 3,                        // Max retry attempts
+  httpAgent: customAgent,               // Custom HTTP agent
+});
+```
+
+```python Python
+client = RevKeen(
+    api_key="rk_live_xxx",
+    
+    # Optional configurations
+    base_url="https://api.revkeen.com",  # Custom base URL
+    timeout=30.0,                         # Request timeout (seconds)
+    max_retries=3,                        # Max retry attempts
+)
+```
+
+</CodeGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="TypeScript SDK"
+    icon="js"
+    href="/sdks/typescript"
+  >
+    Full TypeScript documentation
+  </Card>
+  <Card
+    title="Python SDK"
+    icon="python"
+    href="/sdks/python"
+  >
+    Full Python documentation
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/overview"
+  >
+    Complete API documentation
+  </Card>
+  <Card
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Get started in 5 minutes
+  </Card>
+</CardGroup>

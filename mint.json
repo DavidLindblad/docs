@@ -1,0 +1,228 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "RevKeen",
+  "logo": {
+    "dark": "/logo/dark.svg",
+    "light": "/logo/light.svg"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#4E5AF7",
+    "light": "#40E0B8",
+    "dark": "#0F172A",
+    "background": {
+      "dark": "#0A0A0B"
+    },
+    "anchors": {
+      "from": "#4E5AF7",
+      "to": "#40E0B8"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "Dashboard",
+      "url": "https://app.revkeen.com"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Get Started",
+    "url": "https://app.revkeen.com/signup"
+  },
+  "tabs": [
+    {
+      "name": "Guides",
+      "url": "guides"
+    },
+    {
+      "name": "API Reference",
+      "url": "api-reference"
+    },
+    {
+      "name": "Webhooks",
+      "url": "webhooks"
+    },
+    {
+      "name": "SDKs",
+      "url": "sdks"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "API Status",
+      "icon": "signal",
+      "url": "https://status.revkeen.com"
+    },
+    {
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/revkeen"
+    },
+    {
+      "name": "Community",
+      "icon": "discord",
+      "url": "https://discord.gg/revkeen"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Getting Started",
+      "pages": [
+        "introduction",
+        "quickstart",
+        "authentication"
+      ]
+    },
+    {
+      "group": "Guides",
+      "pages": [
+        "guides/overview",
+        {
+          "group": "Products & Pricing",
+          "pages": [
+            "guides/products/overview"
+          ]
+        },
+        {
+          "group": "Customers",
+          "pages": [
+            "guides/customers/overview"
+          ]
+        },
+        {
+          "group": "Invoices",
+          "pages": [
+            "guides/invoices/overview"
+          ]
+        },
+        {
+          "group": "Subscriptions",
+          "pages": [
+            "guides/subscriptions/overview"
+          ]
+        },
+        {
+          "group": "Checkout",
+          "pages": [
+            "guides/checkout/sessions"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/overview",
+        "api-reference/errors"
+      ]
+    },
+    {
+      "group": "Customers API",
+      "pages": [
+        "api-reference/customers/list",
+        "api-reference/customers/create",
+        "api-reference/customers/retrieve",
+        "api-reference/customers/update",
+        "api-reference/customers/delete"
+      ]
+    },
+    {
+      "group": "Products API",
+      "pages": [
+        "api-reference/products/list",
+        "api-reference/products/create",
+        "api-reference/products/retrieve",
+        "api-reference/products/update"
+      ]
+    },
+    {
+      "group": "Subscriptions API",
+      "pages": [
+        "api-reference/subscriptions/list",
+        "api-reference/subscriptions/create",
+        "api-reference/subscriptions/retrieve",
+        "api-reference/subscriptions/update",
+        "api-reference/subscriptions/cancel",
+        "api-reference/subscriptions/pause",
+        "api-reference/subscriptions/resume"
+      ]
+    },
+    {
+      "group": "Invoices API",
+      "pages": [
+        "api-reference/invoices/list",
+        "api-reference/invoices/create",
+        "api-reference/invoices/retrieve",
+        "api-reference/invoices/update",
+        "api-reference/invoices/submit",
+        "api-reference/invoices/approve",
+        "api-reference/invoices/send",
+        "api-reference/invoices/void",
+        "api-reference/invoices/pdf"
+      ]
+    },
+    {
+      "group": "Checkout API",
+      "pages": [
+        "api-reference/checkout/create",
+        "api-reference/checkout/retrieve",
+        "api-reference/checkout/expire"
+      ]
+    },
+    {
+      "group": "Webhooks API",
+      "pages": [
+        "api-reference/webhook-endpoints/list",
+        "api-reference/webhook-endpoints/create",
+        "api-reference/webhook-endpoints/retrieve",
+        "api-reference/webhook-endpoints/update",
+        "api-reference/webhook-endpoints/delete"
+      ]
+    },
+    {
+      "group": "Webhooks",
+      "pages": [
+        "webhooks/overview",
+        "webhooks/events"
+      ]
+    },
+    {
+      "group": "SDKs",
+      "pages": [
+        "sdks/overview",
+        "sdks/typescript",
+        "sdks/python"
+      ]
+    }
+  ],
+  "footerSocials": {
+    "twitter": "https://twitter.com/revkeen",
+    "github": "https://github.com/revkeen",
+    "linkedin": "https://linkedin.com/company/revkeen"
+  },
+  "api": {
+    "baseUrl": "https://api.revkeen.com",
+    "auth": {
+      "method": "key",
+      "name": "Authorization",
+      "inputPrefix": "Bearer "
+    },
+    "playground": {
+      "mode": "show"
+    }
+  },
+  "openapi": "openapi/revkeen.v1.yaml",
+  "feedback": {
+    "thumbsRating": true,
+    "suggestEdit": true,
+    "raiseIssue": true
+  },
+  "seo": {
+    "indexHiddenPages": false
+  },
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/introduction"
+    }
+  ]
+}

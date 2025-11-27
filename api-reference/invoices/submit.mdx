@@ -1,0 +1,46 @@
+---
+title: "Submit Invoice"
+api: "POST /invoices/{invoiceId}/submit"
+description: "Submits a draft invoice for approval"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<Note>
+This moves the invoice from `draft` to `pending_approval` status. Invoices must be approved before they can be sent.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/submit" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.submit("inv_xxxxxxxx");
+```
+
+```python Python
+invoice = revkeen.invoices.submit("inv_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "pending_approval",
+    "currency": "USD",
+    "totalMinor": 5292,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

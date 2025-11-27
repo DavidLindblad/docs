@@ -1,0 +1,47 @@
+---
+title: "Resume Subscription"
+api: "POST /subscriptions/{subscriptionId}/resume"
+description: "Resumes a paused subscription"
+---
+
+<ParamField path="subscriptionId" type="string" required>
+  The subscription ID (e.g., `sub_xxxxxxxx`)
+</ParamField>
+
+<Note>
+Resuming a subscription immediately generates a new billing cycle. The customer will be charged on the next billing date based on the new period start.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/resume" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.resume("sub_xxxxxxxx");
+```
+
+```python Python
+subscription = revkeen.subscriptions.resume("sub_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "status": "active",
+    "currentPeriodStart": "2024-01-16T14:25:00Z",
+    "currentPeriodEnd": "2024-02-16T14:25:00Z",
+    "cancelAtPeriodEnd": false,
+    "metadata": {},
+    "createdAt": "2024-01-01T10:30:00Z",
+    "updatedAt": "2024-01-16T14:25:00Z"
+  }
+}
+```
+</ResponseExample>

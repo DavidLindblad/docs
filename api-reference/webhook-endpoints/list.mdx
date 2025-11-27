@@ -1,0 +1,41 @@
+---
+title: "List Webhook Endpoints"
+api: "GET /webhooks"
+description: "Returns a list of webhook endpoints"
+---
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/webhooks" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const webhooks = await revkeen.webhooks.list();
+```
+
+```python Python
+webhooks = revkeen.webhooks.list()
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": [
+    {
+      "id": "whk_xxxxxxxx",
+      "url": "https://example.com/webhooks/revkeen",
+      "events": [
+        "invoice.paid",
+        "subscription.created",
+        "subscription.cancelled"
+      ],
+      "isActive": true,
+      "createdAt": "2024-01-15T10:30:00Z",
+      "updatedAt": "2024-01-15T10:30:00Z"
+    }
+  ]
+}
+```
+</ResponseExample>

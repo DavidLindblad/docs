@@ -1,0 +1,71 @@
+---
+title: "Update Subscription"
+api: "PATCH /subscriptions/{subscriptionId}"
+description: "Updates an existing subscription"
+---
+
+<ParamField path="subscriptionId" type="string" required>
+  The subscription ID (e.g., `sub_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="productId" type="string">
+  New product ID for plan changes
+</ParamField>
+
+<ParamField body="proration" type="string">
+  How to handle prorations: `create_prorations`, `none`, or `always_invoice`
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<Note>
+Plan changes take effect immediately. Use the `proration` parameter to control how existing balances are handled.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": "prod_yyyyyyyy",
+    "proration": "create_prorations"
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.update("sub_xxxxxxxx", {
+  productId: "prod_yyyyyyyy",
+  proration: "create_prorations",
+});
+```
+
+```python Python
+subscription = revkeen.subscriptions.update(
+    "sub_xxxxxxxx",
+    product_id="prod_yyyyyyyy",
+    proration="create_prorations",
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_yyyyyyyy",
+    "status": "active",
+    "currentPeriodStart": "2024-01-15T00:00:00Z",
+    "currentPeriodEnd": "2024-02-15T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "metadata": {},
+    "createdAt": "2024-01-01T10:30:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

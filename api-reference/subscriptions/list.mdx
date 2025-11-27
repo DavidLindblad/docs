@@ -1,0 +1,65 @@
+---
+title: "List Subscriptions"
+api: "GET /subscriptions"
+description: "Returns a paginated list of subscriptions"
+---
+
+<ParamField query="page" type="integer" default="1">
+  Page number (starts at 1)
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Items per page (max 100)
+</ParamField>
+
+<ParamField query="customerId" type="string">
+  Filter by customer ID
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by status: `incomplete`, `incomplete_expired`, `trialing`, `active`, `past_due`, `unpaid`, `paused`, `cancelled`, or `expired`
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/subscriptions?status=active" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const subscriptions = await revkeen.subscriptions.list({
+  status: "active",
+});
+```
+
+```python Python
+subscriptions = revkeen.subscriptions.list(status="active")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": [
+    {
+      "id": "sub_xxxxxxxx",
+      "customerId": "cus_xxxxxxxx",
+      "productId": "prod_xxxxxxxx",
+      "status": "active",
+      "currentPeriodStart": "2024-01-15T00:00:00Z",
+      "currentPeriodEnd": "2024-02-15T00:00:00Z",
+      "cancelAtPeriodEnd": false,
+      "metadata": {},
+      "createdAt": "2024-01-01T10:30:00Z",
+      "updatedAt": "2024-01-15T00:00:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 156,
+    "totalPages": 8
+  }
+}
+```
+</ResponseExample>

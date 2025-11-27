@@ -1,0 +1,126 @@
+---
+title: "Create Customer"
+api: "POST /customers"
+description: "Creates a new customer"
+---
+
+<ParamField body="email" type="string" required>
+  Customer's email address
+</ParamField>
+
+<ParamField body="name" type="string">
+  Customer's full name
+</ParamField>
+
+<ParamField body="phone" type="string">
+  Customer's phone number
+</ParamField>
+
+<ParamField body="companyName" type="string">
+  Company or business name
+</ParamField>
+
+<ParamField body="taxId" type="string">
+  Tax identification number
+</ParamField>
+
+<ParamField body="billingAddress" type="object">
+  Customer's billing address
+  <Expandable title="properties">
+    <ParamField body="line1" type="string">
+      Address line 1
+    </ParamField>
+    <ParamField body="line2" type="string">
+      Address line 2
+    </ParamField>
+    <ParamField body="city" type="string">
+      City
+    </ParamField>
+    <ParamField body="state" type="string">
+      State or province
+    </ParamField>
+    <ParamField body="postalCode" type="string">
+      ZIP or postal code
+    </ParamField>
+    <ParamField body="country" type="string">
+      ISO 3166-1 alpha-2 country code
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/customers" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "john@example.com",
+    "name": "John Doe",
+    "companyName": "Acme Inc",
+    "billingAddress": {
+      "line1": "123 Main St",
+      "city": "San Francisco",
+      "state": "CA",
+      "postalCode": "94102",
+      "country": "US"
+    }
+  }'
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.create({
+  email: "john@example.com",
+  name: "John Doe",
+  companyName: "Acme Inc",
+  billingAddress: {
+    line1: "123 Main St",
+    city: "San Francisco",
+    state: "CA",
+    postalCode: "94102",
+    country: "US",
+  },
+});
+```
+
+```python Python
+customer = revkeen.customers.create(
+    email="john@example.com",
+    name="John Doe",
+    company_name="Acme Inc",
+    billing_address={
+        "line1": "123 Main St",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94102",
+        "country": "US",
+    },
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "companyName": "Acme Inc",
+    "billingAddress": {
+      "line1": "123 Main St",
+      "city": "San Francisco",
+      "state": "CA",
+      "postalCode": "94102",
+      "country": "US"
+    },
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

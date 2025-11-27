@@ -1,0 +1,46 @@
+---
+title: "Download Invoice PDF"
+api: "GET /invoices/{invoiceId}/pdf"
+description: "Downloads the invoice as a PDF"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<Note>
+Returns a PDF binary file. Set the `Accept` header to `application/pdf` to receive the file directly.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/pdf" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Accept: application/pdf" \
+  -o invoice.pdf
+```
+
+```typescript TypeScript
+const pdfBuffer = await revkeen.invoices.pdf("inv_xxxxxxxx");
+
+// Save to file
+import fs from "fs";
+fs.writeFileSync("invoice.pdf", pdfBuffer);
+```
+
+```python Python
+pdf_bytes = revkeen.invoices.pdf("inv_xxxxxxxx")
+
+# Save to file
+with open("invoice.pdf", "wb") as f:
+    f.write(pdf_bytes)
+```
+</RequestExample>
+
+<ResponseExample>
+```
+// Returns binary PDF data
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="INV-2024-0001.pdf"
+```
+</ResponseExample>

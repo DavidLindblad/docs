@@ -1,0 +1,309 @@
+---
+title: "Errors"
+description: "Understanding and handling API errors"
+---
+
+RevKeen uses conventional HTTP response codes to indicate success or failure of API requests. Codes in the `2xx` range indicate success. Codes in the `4xx` range indicate client errors. Codes in the `5xx` range indicate server errors.
+
+## Error Response Format
+
+All errors return a consistent JSON structure:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "The email field is required",
+    "status": 400,
+    "details": {
+      "field": "email",
+      "issue": "required"
+    }
+  }
+}
+```
+
+## Error Properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `code` | string | Machine-readable error code |
+| `message` | string | Human-readable description |
+| `status` | integer | HTTP status code |
+| `details` | object | Additional context (optional) |
+
+## HTTP Status Codes
+
+### Success Codes
+
+| Code | Description |
+|------|-------------|
+| `200 OK` | Request succeeded |
+| `201 Created` | Resource created |
+| `204 No Content` | Success with no response body |
+
+### Client Error Codes
+
+| Code | Description |
+|------|-------------|
+| `400 Bad Request` | Invalid request parameters |
+| `401 Unauthorized` | Missing or invalid API key |
+| `403 Forbidden` | Valid key but insufficient permissions |
+| `404 Not Found` | Resource doesn't exist |
+| `409 Conflict` | Resource already exists or state conflict |
+| `422 Unprocessable Entity` | Validation failed |
+| `429 Too Many Requests` | Rate limit exceeded |
+
+### Server Error Codes
+
+| Code | Description |
+|------|-------------|
+| `500 Internal Server Error` | Something went wrong on our end |
+| `502 Bad Gateway` | Upstream service error |
+| `503 Service Unavailable` | Temporary maintenance |
+| `504 Gateway Timeout` | Request timed out |
+
+## Error Codes
+
+### Authentication Errors
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `unauthorized` | 401 | Invalid or missing API key |
+| `forbidden` | 403 | Key lacks required scope |
+| `api_key_revoked` | 401 | API key has been revoked |
+| `api_key_expired` | 401 | API key has expired |
+
+```json
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid API key provided",
+    "status": 401
+  }
+}
+```
+
+### Validation Errors
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `validation_error` | 400 | Request validation failed |
+| `invalid_parameter` | 400 | Invalid parameter value |
+| `missing_parameter` | 400 | Required parameter missing |
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Invalid email format",
+    "status": 400,
+    "details": {
+      "field": "email",
+      "value": "not-an-email",
+      "issue": "invalid_format"
+    }
+  }
+}
+```
+
+### Resource Errors
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `not_found` | 404 | Resource doesn't exist |
+| `already_exists` | 409 | Resource already exists |
+| `conflict` | 409 | Operation conflicts with current state |
+
+```json
+{
+  "error": {
+    "code": "not_found",
+    "message": "Customer cus_xxxxxxxx not found",
+    "status": 404
+  }
+}
+```
+
+### Business Logic Errors
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `invalid_state` | 422 | Invalid state transition |
+| `insufficient_funds` | 422 | Payment cannot be processed |
+| `subscription_inactive` | 422 | Subscription is not active |
+| `invoice_not_editable` | 422 | Invoice cannot be modified |
+
+```json
+{
+  "error": {
+    "code": "invoice_not_editable",
+    "message": "Cannot edit invoice after it has been sent",
+    "status": 422,
+    "details": {
+      "currentStatus": "sent",
+      "allowedStatuses": ["draft"]
+    }
+  }
+}
+```
+
+### Rate Limit Errors
+
+| Code | Status | Description |
+|------|--------|-------------|
+| `rate_limited` | 429 | Too many requests |
+
+```json
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Rate limit exceeded. Retry after 60 seconds.",
+    "status": 429,
+    "details": {
+      "retryAfter": 60
+    }
+  }
+}
+```
+
+## Handling Errors
+
+### TypeScript SDK
+
+```typescript
+import RevKeen, { RevKeenError } from '@revkeen/sdk';
+
+const revkeen = new RevKeen({ apiKey: 'rk_live_xxx' });
+
+try {
+  const customer = await revkeen.customers.retrieve('cus_invalid');
+} catch (error) {
+  if (error instanceof RevKeenError) {
+    console.error('Error code:', error.code);
+    console.error('Message:', error.message);
+    console.error('Status:', error.status);
+    
+    switch (error.code) {
+      case 'not_found':
+        // Handle missing customer
+        break;
+      case 'unauthorized':
+        // Handle auth error
+        break;
+      case 'rate_limited':
+        // Wait and retry
+        const retryAfter = error.details?.retryAfter || 60;
+        await sleep(retryAfter * 1000);
+        break;
+      default:
+        // Handle other errors
+    }
+  }
+}
+```
+
+### Python SDK
+
+```python
+from revkeen import RevKeen
+from revkeen.errors import RevKeenError, NotFoundError, RateLimitError
+
+client = RevKeen(api_key="rk_live_xxx")
+
+try:
+    customer = client.customers.retrieve("cus_invalid")
+except NotFoundError as e:
+    print(f"Customer not found: {e.message}")
+except RateLimitError as e:
+    print(f"Rate limited. Retry after {e.retry_after} seconds")
+    time.sleep(e.retry_after)
+except RevKeenError as e:
+    print(f"API error: {e.code} - {e.message}")
+```
+
+### cURL
+
+```bash
+# Check the HTTP status code
+response=$(curl -s -w "\n%{http_code}" \
+  -H "Authorization: Bearer rk_live_xxx" \
+  "https://api.revkeen.com/v1/customers/cus_invalid")
+
+body=$(echo "$response" | head -n -1)
+status=$(echo "$response" | tail -n 1)
+
+if [ "$status" -ne 200 ]; then
+  echo "Error $status: $body"
+fi
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Always check status codes">
+    Don't assume success. Check HTTP status codes and handle errors gracefully.
+  </Accordion>
+  
+  <Accordion title="Use error codes for logic">
+    Use machine-readable `code` values for conditional logic, not `message` strings which may change.
+  </Accordion>
+  
+  <Accordion title="Implement exponential backoff">
+    For rate limits and server errors, use exponential backoff with jitter when retrying.
+  </Accordion>
+  
+  <Accordion title="Log errors for debugging">
+    Log error responses including `code`, `message`, and `details` to help diagnose issues.
+  </Accordion>
+  
+  <Accordion title="Handle idempotency">
+    Use `Idempotency-Key` headers for POST requests to safely retry on network errors.
+  </Accordion>
+</AccordionGroup>
+
+## Retry Strategy
+
+For transient errors (5xx, network errors, rate limits), implement retries:
+
+```typescript
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  maxRetries = 3,
+  baseDelay = 1000
+): Promise<T> {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (error instanceof RevKeenError) {
+        // Don't retry client errors (except rate limits)
+        if (error.status < 500 && error.code !== 'rate_limited') {
+          throw error;
+        }
+        
+        // Get retry delay
+        const delay = error.code === 'rate_limited'
+          ? (error.details?.retryAfter || 60) * 1000
+          : baseDelay * Math.pow(2, attempt);
+        
+        if (attempt < maxRetries - 1) {
+          await sleep(delay);
+          continue;
+        }
+      }
+      throw error;
+    }
+  }
+  throw new Error('Max retries exceeded');
+}
+```
+
+## Getting Help
+
+If you encounter persistent errors:
+
+1. Check the [Status Page](https://status.revkeen.com) for outages
+2. Review your API key scopes in the dashboard
+3. Check our [Community Forum](https://community.revkeen.com)
+4. Contact [Support](mailto:support@revkeen.com) with error details

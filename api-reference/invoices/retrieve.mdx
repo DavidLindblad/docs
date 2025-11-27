@@ -1,0 +1,59 @@
+---
+title: "Retrieve Invoice"
+api: "GET /invoices/{invoiceId}"
+description: "Retrieves an invoice by ID"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.retrieve("inv_xxxxxxxx");
+```
+
+```python Python
+invoice = revkeen.invoices.retrieve("inv_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "sent",
+    "currency": "USD",
+    "subtotalMinor": 4900,
+    "taxMinor": 392,
+    "discountMinor": 0,
+    "totalMinor": 5292,
+    "amountPaidMinor": 0,
+    "amountDueMinor": 5292,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "sentAt": "2024-01-15T10:30:00Z",
+    "paidAt": null,
+    "lineItems": [
+      {
+        "id": "li_xxxxxxxx",
+        "description": "Pro Plan - Monthly",
+        "quantity": 1,
+        "unitAmountMinor": 4900,
+        "totalMinor": 4900
+      }
+    ],
+    "metadata": {},
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

@@ -1,0 +1,47 @@
+---
+title: "Retrieve Checkout Session"
+api: "GET /checkout-sessions/{sessionId}"
+description: "Retrieves a checkout session by ID"
+---
+
+<ParamField path="sessionId" type="string" required>
+  The checkout session ID (e.g., `chk_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/checkout-sessions/chk_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const session = await revkeen.checkoutSessions.retrieve("chk_xxxxxxxx");
+```
+
+```python Python
+session = revkeen.checkout_sessions.retrieve("chk_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "chk_xxxxxxxx",
+    "url": "https://checkout.revkeen.com/c/chk_xxxxxxxx",
+    "status": "complete",
+    "mode": "subscription",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "subscriptionId": "sub_xxxxxxxx",
+    "amountMinor": 4900,
+    "currency": "USD",
+    "successUrl": "https://example.com/success?session_id=chk_xxxxxxxx",
+    "cancelUrl": "https://example.com/cancel",
+    "expiresAt": "2024-01-16T10:30:00Z",
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

@@ -1,0 +1,48 @@
+---
+title: "Retrieve Subscription"
+api: "GET /subscriptions/{subscriptionId}"
+description: "Retrieves a subscription by ID"
+---
+
+<ParamField path="subscriptionId" type="string" required>
+  The subscription ID (e.g., `sub_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.retrieve("sub_xxxxxxxx");
+```
+
+```python Python
+subscription = revkeen.subscriptions.retrieve("sub_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "status": "active",
+    "currentPeriodStart": "2024-01-15T00:00:00Z",
+    "currentPeriodEnd": "2024-02-15T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "cancelledAt": null,
+    "trialStart": "2024-01-01T00:00:00Z",
+    "trialEnd": "2024-01-15T00:00:00Z",
+    "metadata": {
+      "plan_tier": "professional"
+    },
+    "createdAt": "2024-01-01T10:30:00Z",
+    "updatedAt": "2024-01-15T00:00:00Z"
+  }
+}
+```
+</ResponseExample>

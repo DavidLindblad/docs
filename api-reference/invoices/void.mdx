@@ -1,0 +1,59 @@
+---
+title: "Void Invoice"
+api: "POST /invoices/{invoiceId}/void"
+description: "Voids an invoice"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="reason" type="string">
+  Reason for voiding the invoice
+</ParamField>
+
+<Warning>
+Voiding an invoice is irreversible. The invoice cannot be used for payment after voiding. If payments have been made, consider issuing a refund instead.
+</Warning>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/void" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Duplicate invoice"
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.void("inv_xxxxxxxx", {
+  reason: "Duplicate invoice",
+});
+```
+
+```python Python
+invoice = revkeen.invoices.void(
+    "inv_xxxxxxxx",
+    reason="Duplicate invoice",
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "voided",
+    "currency": "USD",
+    "totalMinor": 5292,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-16T14:35:00Z"
+  }
+}
+```
+</ResponseExample>

@@ -1,0 +1,531 @@
+---
+title: "Webhook Events"
+description: "Complete catalog of all webhook event types and their payloads"
+---
+
+This page documents all webhook events available in RevKeen. Subscribe to specific events or use wildcards (`*`) to receive all events.
+
+## Event Naming Convention
+
+Events follow the pattern: `resource.action`
+
+- `customer.created` — A customer was created
+- `invoice.paid` — An invoice was paid
+- `subscription.cancelled` — A subscription was cancelled
+
+## Customer Events
+
+### customer.created
+
+Triggered when a new customer is created.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "customer.created",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "companyName": "Acme Inc",
+    "createdAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### customer.updated
+
+Triggered when customer details are modified.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "customer.updated",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "john@example.com",
+    "name": "John Smith",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### customer.deleted
+
+Triggered when a customer is deleted.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "customer.deleted",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "cus_xxxxxxxx"
+  }
+}
+```
+
+## Subscription Events
+
+### subscription.created
+
+Triggered when a new subscription starts.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.created",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "status": "active",
+    "currentPeriodStart": "2025-01-15T00:00:00Z",
+    "currentPeriodEnd": "2025-02-15T00:00:00Z",
+    "createdAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### subscription.updated
+
+Triggered when subscription details change (plan change, proration, etc.).
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.updated",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_yyyyyyyy",
+    "status": "active",
+    "previousProductId": "prod_xxxxxxxx",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### subscription.cancelled
+
+Triggered when a subscription is cancelled.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.cancelled",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "cancelled",
+    "cancelAtPeriodEnd": true,
+    "cancelledAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### subscription.paused
+
+Triggered when a subscription is paused.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.paused",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "paused",
+    "resumeAt": "2025-03-01T00:00:00Z"
+  }
+}
+```
+
+### subscription.resumed
+
+Triggered when a paused subscription resumes.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.resumed",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "active"
+  }
+}
+```
+
+### subscription.trial_ending
+
+Triggered 3 days before a trial ends.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.trial_ending",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "trialing",
+    "trialEnd": "2025-01-18T00:00:00Z"
+  }
+}
+```
+
+### subscription.past_due
+
+Triggered when a payment fails and subscription becomes past due.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.past_due",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "past_due",
+    "latestInvoiceId": "inv_xxxxxxxx"
+  }
+}
+```
+
+### subscription.expired
+
+Triggered when a subscription term ends.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "subscription.expired",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "expired"
+  }
+}
+```
+
+## Invoice Events
+
+### invoice.created
+
+Triggered when an invoice is created.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.created",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2025-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "draft",
+    "totalMinor": 9900,
+    "currency": "USD",
+    "createdAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### invoice.updated
+
+Triggered when invoice details are modified.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.updated",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "status": "approved",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### invoice.sent
+
+Triggered when an invoice is emailed to the customer.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.sent",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2025-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "sent",
+    "sentAt": "2025-01-15T10:30:00Z",
+    "sentTo": "john@example.com"
+  }
+}
+```
+
+### invoice.paid
+
+Triggered when an invoice is fully paid.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.paid",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2025-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "paid",
+    "totalMinor": 9900,
+    "amountPaidMinor": 9900,
+    "currency": "USD",
+    "paidAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### invoice.voided
+
+Triggered when an invoice is voided.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.voided",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "status": "voided",
+    "voidedAt": "2025-01-15T10:30:00Z",
+    "voidReason": "Duplicate invoice"
+  }
+}
+```
+
+### invoice.overdue
+
+Triggered when an invoice passes its due date without payment.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "invoice.overdue",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "status": "sent",
+    "dueDate": "2025-01-14T00:00:00Z",
+    "amountDueMinor": 9900,
+    "currency": "USD"
+  }
+}
+```
+
+## Payment Events
+
+### payment.succeeded
+
+Triggered when a payment is successfully processed.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "payment.succeeded",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "pay_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "invoiceId": "inv_xxxxxxxx",
+    "amountMinor": 9900,
+    "currency": "USD",
+    "status": "succeeded",
+    "paymentMethod": {
+      "type": "card",
+      "last4": "4242",
+      "brand": "visa"
+    }
+  }
+}
+```
+
+### payment.failed
+
+Triggered when a payment attempt fails.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "payment.failed",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "pay_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "invoiceId": "inv_xxxxxxxx",
+    "amountMinor": 9900,
+    "currency": "USD",
+    "status": "failed",
+    "failureCode": "card_declined",
+    "failureMessage": "Your card was declined"
+  }
+}
+```
+
+### payment.refunded
+
+Triggered when a payment is refunded.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "payment.refunded",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "pay_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "amountRefundedMinor": 9900,
+    "currency": "USD",
+    "status": "refunded"
+  }
+}
+```
+
+## Checkout Events
+
+### checkout.session.completed
+
+Triggered when a checkout session is successfully completed.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "checkout.session.completed",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "chk_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "subscriptionId": "sub_xxxxxxxx",
+    "paymentId": "pay_xxxxxxxx",
+    "amountMinor": 2900,
+    "currency": "USD",
+    "status": "complete"
+  }
+}
+```
+
+### checkout.session.expired
+
+Triggered when a checkout session expires without completion.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "checkout.session.expired",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "chk_xxxxxxxx",
+    "status": "expired",
+    "expiredAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+## Product Events
+
+### product.created
+
+Triggered when a product is created.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "product.created",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "prod_xxxxxxxx",
+    "productId": "pro_monthly",
+    "name": "Pro Plan",
+    "kind": "subscription",
+    "amountMinor": 2900,
+    "currency": "USD"
+  }
+}
+```
+
+### product.updated
+
+Triggered when a product is updated.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "product.updated",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "prod_xxxxxxxx",
+    "name": "Pro Plan (Updated)",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### product.deleted
+
+Triggered when a product is deleted.
+
+```json
+{
+  "id": "evt_xxxxxxxx",
+  "type": "product.deleted",
+  "created": "2025-01-15T10:30:00Z",
+  "data": {
+    "id": "prod_xxxxxxxx"
+  }
+}
+```
+
+## Event Summary
+
+| Category | Events |
+|----------|--------|
+| **Customer** | `customer.created`, `customer.updated`, `customer.deleted` |
+| **Subscription** | `subscription.created`, `subscription.updated`, `subscription.cancelled`, `subscription.paused`, `subscription.resumed`, `subscription.trial_ending`, `subscription.past_due`, `subscription.expired` |
+| **Invoice** | `invoice.created`, `invoice.updated`, `invoice.sent`, `invoice.paid`, `invoice.voided`, `invoice.overdue` |
+| **Payment** | `payment.succeeded`, `payment.failed`, `payment.refunded` |
+| **Checkout** | `checkout.session.completed`, `checkout.session.expired` |
+| **Product** | `product.created`, `product.updated`, `product.deleted` |
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card
+    title="Webhooks Overview"
+    icon="webhook"
+    href="/webhooks/overview"
+  >
+    Set up and verify webhooks
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/webhooks/list"
+  >
+    Webhook endpoint management
+  </Card>
+</CardGroup>

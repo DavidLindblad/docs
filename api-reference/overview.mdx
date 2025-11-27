@@ -1,0 +1,236 @@
+---
+title: "API Reference Overview"
+description: "Complete reference for the RevKeen REST API"
+---
+
+The RevKeen API is organized around REST principles. It uses standard HTTP response codes, authentication, and verbs. All API requests and responses use JSON.
+
+## Base URL
+
+All API requests should be made to:
+
+```
+https://api.revkeen.com/v1
+```
+
+## Authentication
+
+Authenticate using Bearer tokens in the `Authorization` header:
+
+```bash
+Authorization: Bearer rk_live_your_api_key
+```
+
+<Card title="Authentication Guide" icon="key" href="/authentication">
+  Learn about API keys and scopes
+</Card>
+
+## Request Format
+
+### Headers
+
+| Header | Required | Description |
+|--------|----------|-------------|
+| `Authorization` | Yes | Bearer token with your API key |
+| `Content-Type` | For POST/PATCH | `application/json` |
+| `Idempotency-Key` | No | Prevent duplicate operations |
+
+### Example Request
+
+```bash
+curl -X POST "https://api.revkeen.com/v1/customers" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: unique-request-id" \
+  -d '{
+    "email": "customer@example.com",
+    "name": "John Doe"
+  }'
+```
+
+## Response Format
+
+All responses return JSON with a consistent structure:
+
+### Success Response
+
+```json
+{
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "customer@example.com",
+    "name": "John Doe",
+    "createdAt": "2025-01-15T10:30:00Z"
+  }
+}
+```
+
+### List Response
+
+```json
+{
+  "data": [
+    { "id": "cus_xxxxxxxx", ... },
+    { "id": "cus_yyyyyyyy", ... }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 150,
+    "totalPages": 8
+  }
+}
+```
+
+### Error Response
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Email is required",
+    "status": 400,
+    "details": {
+      "field": "email",
+      "issue": "required"
+    }
+  }
+}
+```
+
+## HTTP Status Codes
+
+| Code | Description |
+|------|-------------|
+| `200` | Success |
+| `201` | Created |
+| `400` | Bad Request — Invalid parameters |
+| `401` | Unauthorized — Invalid API key |
+| `403` | Forbidden — Insufficient permissions |
+| `404` | Not Found — Resource doesn't exist |
+| `409` | Conflict — Resource already exists |
+| `422` | Unprocessable Entity — Validation failed |
+| `429` | Rate Limited — Too many requests |
+| `500` | Server Error — Something went wrong |
+
+## Idempotency
+
+For POST requests, include an `Idempotency-Key` header to prevent duplicate operations:
+
+```bash
+curl -X POST "https://api.revkeen.com/v1/customers" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Idempotency-Key: unique-request-id-12345" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "customer@example.com"}'
+```
+
+- Keys are valid for 24 hours
+- Use UUIDs or unique identifiers
+- The same key returns the same response without creating duplicates
+
+## Pagination
+
+List endpoints support pagination:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `page` | 1 | Page number |
+| `limit` | 20 | Items per page (max 100) |
+
+### Example
+
+```bash
+curl -X GET "https://api.revkeen.com/v1/customers?page=2&limit=50" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+## Filtering
+
+Many list endpoints support filtering:
+
+```bash
+# Filter customers by email
+curl -X GET "https://api.revkeen.com/v1/customers?email=john@example.com" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+
+# Filter invoices by status
+curl -X GET "https://api.revkeen.com/v1/invoices?status=sent" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+## Sorting
+
+Use `orderBy` and `order` parameters:
+
+```bash
+curl -X GET "https://api.revkeen.com/v1/customers?orderBy=createdAt&order=desc" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+## Expanding Resources
+
+Some endpoints support expanding related resources:
+
+```bash
+curl -X GET "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx?expand=customer,lineItems" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+## Rate Limiting
+
+| Tier | Limit |
+|------|-------|
+| Free | 60 requests/minute |
+| Pro | 300 requests/minute |
+| Enterprise | Custom |
+
+Rate limit headers are included in responses:
+
+```
+X-RateLimit-Limit: 300
+X-RateLimit-Remaining: 299
+X-RateLimit-Reset: 1673856000
+```
+
+## Versioning
+
+The API version is included in the URL path (`/v1`). We maintain backward compatibility within major versions.
+
+When we make breaking changes, we'll release a new version and give advance notice to migrate.
+
+## SDKs
+
+Use our official SDKs for a better developer experience:
+
+<CardGroup cols={2}>
+  <Card title="TypeScript SDK" icon="js" href="/sdks/typescript">
+    `@revkeen/sdk` on npm
+  </Card>
+  <Card title="Python SDK" icon="python" href="/sdks/python">
+    `revkeen` on PyPI
+  </Card>
+</CardGroup>
+
+## API Resources
+
+<CardGroup cols={2}>
+  <Card title="Customers" icon="users" href="/api-reference/customers/list">
+    Manage customer profiles
+  </Card>
+  <Card title="Products" icon="tag" href="/api-reference/products/list">
+    Create and manage products
+  </Card>
+  <Card title="Subscriptions" icon="repeat" href="/api-reference/subscriptions/list">
+    Handle recurring billing
+  </Card>
+  <Card title="Invoices" icon="file-invoice" href="/api-reference/invoices/list">
+    Send and track invoices
+  </Card>
+  <Card title="Checkout" icon="credit-card" href="/api-reference/checkout/create">
+    Create checkout sessions
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/api-reference/webhooks/list">
+    Manage webhook endpoints
+  </Card>
+</CardGroup>

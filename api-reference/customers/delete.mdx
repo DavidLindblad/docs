@@ -1,0 +1,38 @@
+---
+title: "Delete Customer"
+api: "DELETE /customers/{customerId}"
+description: "Deletes a customer"
+---
+
+<ParamField path="customerId" type="string" required>
+  The customer ID (e.g., `cus_xxxxxxxx`)
+</ParamField>
+
+<Warning>
+Deleting a customer is irreversible. All associated data including payment methods and subscription history will be permanently removed.
+</Warning>
+
+<Note>
+A customer cannot be deleted if they have active subscriptions. Cancel all subscriptions first before attempting to delete.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.customers.delete("cus_xxxxxxxx");
+```
+
+```python Python
+revkeen.customers.delete("cus_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+// Returns 204 No Content on success
+```
+</ResponseExample>

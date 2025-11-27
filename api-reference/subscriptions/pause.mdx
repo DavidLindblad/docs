@@ -1,0 +1,63 @@
+---
+title: "Pause Subscription"
+api: "POST /subscriptions/{subscriptionId}/pause"
+description: "Pauses a subscription"
+---
+
+<ParamField path="subscriptionId" type="string" required>
+  The subscription ID (e.g., `sub_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="resumeAt" type="string">
+  ISO 8601 date to automatically resume the subscription
+</ParamField>
+
+<Note>
+When a subscription is paused, no invoices are generated and the customer loses access. The subscription can be resumed manually or will automatically resume if `resumeAt` is specified.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/pause" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resumeAt": "2024-03-01T00:00:00Z"
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.pause("sub_xxxxxxxx", {
+  resumeAt: "2024-03-01T00:00:00Z",
+});
+```
+
+```python Python
+subscription = revkeen.subscriptions.pause(
+    "sub_xxxxxxxx",
+    resume_at="2024-03-01T00:00:00Z",
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "status": "paused",
+    "currentPeriodStart": "2024-01-15T00:00:00Z",
+    "currentPeriodEnd": "2024-02-15T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "metadata": {
+      "pausedAt": "2024-01-16T14:20:00Z",
+      "resumeAt": "2024-03-01T00:00:00Z"
+    },
+    "createdAt": "2024-01-01T10:30:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

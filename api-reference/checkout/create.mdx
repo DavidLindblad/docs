@@ -1,0 +1,115 @@
+---
+title: "Create Checkout Session"
+api: "POST /checkout-sessions"
+description: "Creates a new checkout session"
+---
+
+<ParamField body="successUrl" type="string" required>
+  URL to redirect after successful payment
+</ParamField>
+
+<ParamField body="cancelUrl" type="string" required>
+  URL to redirect if customer cancels
+</ParamField>
+
+<ParamField body="mode" type="string">
+  Checkout mode: `payment`, `subscription`, or `setup`
+</ParamField>
+
+<ParamField body="productId" type="string">
+  Product ID for the checkout
+</ParamField>
+
+<ParamField body="customerId" type="string">
+  Existing customer ID
+</ParamField>
+
+<ParamField body="customerEmail" type="string">
+  Pre-fill customer email (for new customers)
+</ParamField>
+
+<ParamField body="amountMinor" type="integer">
+  Custom amount in minor units (for `payment` mode)
+</ParamField>
+
+<ParamField body="currency" type="string">
+  Currency code (required with custom amount)
+</ParamField>
+
+<ParamField body="collectBillingAddress" type="boolean">
+  Collect billing address during checkout
+</ParamField>
+
+<ParamField body="collectShippingAddress" type="boolean">
+  Collect shipping address during checkout
+</ParamField>
+
+<ParamField body="collectPhone" type="boolean">
+  Collect phone number during checkout
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/checkout-sessions" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mode": "subscription",
+    "productId": "prod_xxxxxxxx",
+    "successUrl": "https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+    "cancelUrl": "https://example.com/cancel",
+    "collectBillingAddress": true
+  }'
+```
+
+```typescript TypeScript
+const session = await revkeen.checkoutSessions.create({
+  mode: "subscription",
+  productId: "prod_xxxxxxxx",
+  successUrl: "https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+  cancelUrl: "https://example.com/cancel",
+  collectBillingAddress: true,
+});
+
+// Redirect customer to checkout
+// window.location.href = session.url;
+```
+
+```python Python
+session = revkeen.checkout_sessions.create(
+    mode="subscription",
+    product_id="prod_xxxxxxxx",
+    success_url="https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+    cancel_url="https://example.com/cancel",
+    collect_billing_address=True,
+)
+
+# Redirect customer to checkout
+# redirect(session.url)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "chk_xxxxxxxx",
+    "url": "https://checkout.revkeen.com/c/chk_xxxxxxxx",
+    "status": "open",
+    "mode": "subscription",
+    "productId": "prod_xxxxxxxx",
+    "amountMinor": 4900,
+    "currency": "USD",
+    "successUrl": "https://example.com/success?session_id={CHECKOUT_SESSION_ID}",
+    "cancelUrl": "https://example.com/cancel",
+    "expiresAt": "2024-01-16T10:30:00Z",
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

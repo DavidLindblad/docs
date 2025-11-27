@@ -1,0 +1,245 @@
+---
+title: "Customers Overview"
+description: "Manage customer profiles and payment information"
+---
+
+Customers are the foundation of your RevKeen integration. Every subscription, invoice, and payment is associated with a customer record.
+
+## Customer Object
+
+A customer represents an individual or business that purchases your products or services.
+
+```json
+{
+  "id": "cus_xxxxxxxx",
+  "email": "john@example.com",
+  "name": "John Doe",
+  "phone": "+1-555-123-4567",
+  "companyName": "Acme Inc",
+  "taxId": "US123456789",
+  "billingAddress": {
+    "line1": "123 Main St",
+    "line2": "Suite 100",
+    "city": "San Francisco",
+    "state": "CA",
+    "postalCode": "94102",
+    "country": "US"
+  },
+  "metadata": {
+    "salesforce_id": "00Q1234567890"
+  },
+  "createdAt": "2025-01-15T10:30:00Z",
+  "updatedAt": "2025-01-15T10:30:00Z"
+}
+```
+
+## Creating Customers
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/customers" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "john@example.com",
+    "name": "John Doe",
+    "companyName": "Acme Inc"
+  }'
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.create({
+  email: 'john@example.com',
+  name: 'John Doe',
+  companyName: 'Acme Inc',
+});
+```
+
+```python Python
+customer = client.customers.create(
+    email="john@example.com",
+    name="John Doe",
+    company_name="Acme Inc"
+)
+```
+
+</CodeGroup>
+
+### Required Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `email` | string | Customer's email address |
+
+### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Full name |
+| `phone` | string | Phone number |
+| `companyName` | string | Business name |
+| `taxId` | string | Tax identification number |
+| `billingAddress` | object | Billing address details |
+| `metadata` | object | Custom key-value data |
+
+## Updating Customers
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John Smith",
+    "billingAddress": {
+      "line1": "456 New St",
+      "city": "Los Angeles",
+      "state": "CA",
+      "postalCode": "90001",
+      "country": "US"
+    }
+  }'
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.update('cus_xxxxxxxx', {
+  name: 'John Smith',
+  billingAddress: {
+    line1: '456 New St',
+    city: 'Los Angeles',
+    state: 'CA',
+    postalCode: '90001',
+    country: 'US',
+  },
+});
+```
+
+```python Python
+customer = client.customers.update(
+    "cus_xxxxxxxx",
+    name="John Smith",
+    billing_address={
+        "line1": "456 New St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "postal_code": "90001",
+        "country": "US"
+    }
+)
+```
+
+</CodeGroup>
+
+## Listing Customers
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/customers?limit=20&page=1" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const customers = await revkeen.customers.list({
+  limit: 20,
+  page: 1,
+});
+```
+
+```python Python
+customers = client.customers.list(limit=20, page=1)
+```
+
+</CodeGroup>
+
+### Query Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `limit` | integer | Results per page (max 100) |
+| `page` | integer | Page number |
+| `email` | string | Filter by email address |
+| `search` | string | Search by name or email |
+
+## Retrieving a Customer
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.retrieve('cus_xxxxxxxx');
+```
+
+```python Python
+customer = client.customers.retrieve("cus_xxxxxxxx")
+```
+
+</CodeGroup>
+
+## Deleting Customers
+
+<Warning>
+  Deleting a customer will cancel all active subscriptions and prevent access to historical data. This action cannot be undone.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl -X DELETE "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.customers.delete('cus_xxxxxxxx');
+```
+
+```python Python
+client.customers.delete("cus_xxxxxxxx")
+```
+
+</CodeGroup>
+
+## Using Metadata
+
+Store custom data on customer records using the `metadata` field:
+
+```typescript
+const customer = await revkeen.customers.create({
+  email: 'john@example.com',
+  name: 'John Doe',
+  metadata: {
+    salesforce_id: '00Q1234567890',
+    referral_source: 'google_ads',
+    signup_campaign: 'summer_2025',
+  },
+});
+```
+
+<Info>
+  Metadata keys and values must be strings. You can store up to 50 key-value pairs per customer.
+</Info>
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card
+    title="Subscriptions"
+    icon="repeat"
+    href="/guides/subscriptions/overview"
+  >
+    Create subscriptions for customers
+  </Card>
+  <Card
+    title="Invoices"
+    icon="file-invoice"
+    href="/guides/invoices/overview"
+  >
+    Send invoices to customers
+  </Card>
+</CardGroup>

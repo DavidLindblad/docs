@@ -1,0 +1,51 @@
+---
+title: "Retrieve Customer"
+api: "GET /customers/{customerId}"
+description: "Retrieves a customer by ID"
+---
+
+<ParamField path="customerId" type="string" required>
+  The customer ID (e.g., `cus_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/customers/cus_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const customer = await revkeen.customers.retrieve("cus_xxxxxxxx");
+```
+
+```python Python
+customer = revkeen.customers.retrieve("cus_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "cus_xxxxxxxx",
+    "email": "john@example.com",
+    "name": "John Doe",
+    "phone": "+1-555-123-4567",
+    "companyName": "Acme Inc",
+    "taxId": "US123456789",
+    "billingAddress": {
+      "line1": "123 Main St",
+      "city": "San Francisco",
+      "state": "CA",
+      "postalCode": "94102",
+      "country": "US"
+    },
+    "metadata": {
+      "plan": "enterprise"
+    },
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

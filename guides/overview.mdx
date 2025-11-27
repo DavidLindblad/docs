@@ -1,0 +1,158 @@
+---
+title: "Guides Overview"
+description: "Learn how to implement RevKeen's core features"
+icon: "book-open"
+---
+
+These guides walk you through RevKeen's main concepts and features. Whether you're building a SaaS subscription platform, an invoicing system, or a custom checkout experience, you'll find step-by-step instructions here.
+
+## Core Concepts
+
+<CardGroup cols={2}>
+  <Card
+    title="Customers"
+    icon="users"
+    href="/guides/customers/overview"
+  >
+    Manage customer profiles, metadata, and relationships
+  </Card>
+  <Card
+    title="Products & Pricing"
+    icon="tag"
+    href="/guides/products/overview"
+  >
+    Create products with flexible pricing models
+  </Card>
+  <Card
+    title="Subscriptions"
+    icon="repeat"
+    href="/guides/subscriptions/overview"
+  >
+    Handle recurring billing and subscription lifecycles
+  </Card>
+  <Card
+    title="Invoices"
+    icon="file-invoice"
+    href="/guides/invoices/overview"
+  >
+    Create, manage, and automate invoicing
+  </Card>
+</CardGroup>
+
+## Checkout & Payments
+
+<CardGroup cols={2}>
+  <Card
+    title="Checkout Sessions"
+    icon="credit-card"
+    href="/guides/checkout/sessions"
+  >
+    Create secure, hosted checkout pages
+  </Card>
+  <Card
+    title="Payment Links"
+    icon="link"
+    href="/guides/checkout/payment-links"
+  >
+    Generate shareable payment links
+  </Card>
+  <Card
+    title="Collect.js Integration"
+    icon="code"
+    href="/guides/checkout/collect-js"
+  >
+    Embed payment forms in your application
+  </Card>
+</CardGroup>
+
+## Advanced Topics
+
+<CardGroup cols={2}>
+  <Card
+    title="Webhooks"
+    icon="webhook"
+    href="/webhooks/overview"
+  >
+    Receive real-time event notifications
+  </Card>
+  <Card
+    title="Discounts & Coupons"
+    icon="percent"
+    href="/guides/products/discounts"
+  >
+    Apply discounts to products and invoices
+  </Card>
+  <Card
+    title="Taxes"
+    icon="receipt"
+    href="/guides/invoices/taxes"
+  >
+    Configure tax rates and calculations
+  </Card>
+</CardGroup>
+
+## Quick Reference
+
+### Billing Intervals
+
+RevKeen supports these billing intervals for subscriptions and recurring products:
+
+| Interval | Description |
+|----------|-------------|
+| `day` | Daily billing |
+| `week` | Weekly billing |
+| `month` | Monthly billing |
+| `quarter` | Every 3 months |
+| `half_year` | Every 6 months |
+| `year` | Annual billing |
+
+### Currency Format
+
+All monetary values use **minor units** (smallest currency unit):
+
+| Currency | Major Unit | Minor Unit |
+|----------|------------|------------|
+| USD | $29.00 | `2900` |
+| EUR | €29.00 | `2900` |
+| GBP | £29.00 | `2900` |
+| JPY | ¥2900 | `2900` |
+
+<Info>
+  For zero-decimal currencies like JPY, major and minor units are the same.
+</Info>
+
+### User Roles
+
+| Role | Description |
+|------|-------------|
+| `super_admin` | Full platform access (RevKeen staff) |
+| `owner` | Full business access, can manage team |
+| `admin` | Full business access, limited team management |
+| `member` | Standard access to most features |
+| `viewer` | Read-only access |
+
+## Getting Help
+
+<CardGroup cols={3}>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/overview"
+  >
+    Complete API documentation
+  </Card>
+  <Card
+    title="SDKs"
+    icon="boxes"
+    href="/sdks/overview"
+  >
+    Official SDK libraries
+  </Card>
+  <Card
+    title="Support"
+    icon="headset"
+    href="mailto:support@revkeen.com"
+  >
+    Contact our team
+  </Card>
+</CardGroup>

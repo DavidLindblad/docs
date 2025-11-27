@@ -1,0 +1,477 @@
+---
+title: "Invoices Overview"
+description: "Create, manage, and automate invoicing with approval workflows"
+---
+
+Invoices represent requests for payment from your customers. RevKeen supports both manual invoices and automatic subscription invoices, with a built-in approval workflow for financial control.
+
+## Invoice Object
+
+```json
+{
+  "id": "inv_xxxxxxxx",
+  "invoiceNumber": "INV-2025-0001",
+  "customerId": "cus_xxxxxxxx",
+  "status": "sent",
+  "currency": "USD",
+  "subtotalMinor": 10000,
+  "taxMinor": 800,
+  "discountMinor": 0,
+  "totalMinor": 10800,
+  "amountPaidMinor": 0,
+  "amountDueMinor": 10800,
+  "dueDate": "2025-02-15T00:00:00Z",
+  "sentAt": "2025-01-15T10:30:00Z",
+  "paidAt": null,
+  "lineItems": [...],
+  "metadata": {},
+  "createdAt": "2025-01-15T10:00:00Z",
+  "updatedAt": "2025-01-15T10:30:00Z"
+}
+```
+
+## Invoice Statuses
+
+RevKeen invoices follow a structured workflow:
+
+| Status | Description |
+|--------|-------------|
+| `draft` | Being created, not yet finalized |
+| `pending_approval` | Awaiting approval before sending |
+| `approved` | Approved, ready to send |
+| `sent` | Delivered to customer |
+| `partially_paid` | Partial payment received |
+| `paid` | Fully paid |
+| `voided` | Cancelled, no payment expected |
+| `refunded` | Payment returned to customer |
+| `partially_refunded` | Partial refund issued |
+
+## Invoice Workflow
+
+```mermaid
+graph LR
+    A[draft] --> B[pending_approval]
+    B --> C[approved]
+    C --> D[sent]
+    D --> E[partially_paid]
+    E --> F[paid]
+    D --> F
+    B --> G[voided]
+    C --> G
+    D --> G
+    F --> H[refunded]
+    F --> I[partially_refunded]
+```
+
+<Steps>
+  <Step title="Draft">
+    Create the invoice and add line items. Nothing is sent yet.
+  </Step>
+  <Step title="Submit for Approval">
+    When ready, submit the invoice for approval. Status changes to `pending_approval`.
+  </Step>
+  <Step title="Approve">
+    Authorized users approve the invoice. Status changes to `approved`.
+  </Step>
+  <Step title="Send">
+    Send the invoice to the customer via email. Status changes to `sent`.
+  </Step>
+  <Step title="Payment">
+    Customer pays. Status changes to `partially_paid` or `paid`.
+  </Step>
+</Steps>
+
+## Creating Invoices
+
+### Basic Invoice
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "currency": "USD",
+    "dueDate": "2025-02-15T00:00:00Z",
+    "lineItems": [
+      {
+        "description": "Consulting Services - January",
+        "quantity": 10,
+        "unitAmountMinor": 15000
+      },
+      {
+        "description": "Software License",
+        "quantity": 1,
+        "unitAmountMinor": 50000
+      }
+    ]
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.create({
+  customerId: 'cus_xxxxxxxx',
+  currency: 'USD',
+  dueDate: '2025-02-15T00:00:00Z',
+  lineItems: [
+    {
+      description: 'Consulting Services - January',
+      quantity: 10,
+      unitAmountMinor: 15000, // $150.00 per hour
+    },
+    {
+      description: 'Software License',
+      quantity: 1,
+      unitAmountMinor: 50000, // $500.00
+    },
+  ],
+});
+```
+
+```python Python
+invoice = client.invoices.create(
+    customer_id="cus_xxxxxxxx",
+    currency="USD",
+    due_date="2025-02-15T00:00:00Z",
+    line_items=[
+        {
+            "description": "Consulting Services - January",
+            "quantity": 10,
+            "unit_amount_minor": 15000
+        },
+        {
+            "description": "Software License",
+            "quantity": 1,
+            "unit_amount_minor": 50000
+        }
+    ]
+)
+```
+
+</CodeGroup>
+
+### With Tax and Discount
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "currency": "USD",
+    "dueDate": "2025-02-15T00:00:00Z",
+    "taxRate": 8.0,
+    "discountMinor": 5000,
+    "lineItems": [
+      {
+        "description": "Annual Support Contract",
+        "quantity": 1,
+        "unitAmountMinor": 120000
+      }
+    ]
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.create({
+  customerId: 'cus_xxxxxxxx',
+  currency: 'USD',
+  dueDate: '2025-02-15T00:00:00Z',
+  taxRate: 8.0, // 8% tax
+  discountMinor: 5000, // $50.00 discount
+  lineItems: [
+    {
+      description: 'Annual Support Contract',
+      quantity: 1,
+      unitAmountMinor: 120000,
+    },
+  ],
+});
+```
+
+```python Python
+invoice = client.invoices.create(
+    customer_id="cus_xxxxxxxx",
+    currency="USD",
+    due_date="2025-02-15T00:00:00Z",
+    tax_rate=8.0,
+    discount_minor=5000,
+    line_items=[
+        {
+            "description": "Annual Support Contract",
+            "quantity": 1,
+            "unit_amount_minor": 120000
+        }
+    ]
+)
+```
+
+</CodeGroup>
+
+## Updating Invoices
+
+<Warning>
+  Only `draft` invoices can be updated. Once submitted for approval, changes require voiding and recreating.
+</Warning>
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dueDate": "2025-03-01T00:00:00Z",
+    "memo": "Updated payment terms"
+  }'
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.update('inv_xxxxxxxx', {
+  dueDate: '2025-03-01T00:00:00Z',
+  memo: 'Updated payment terms',
+});
+```
+
+```python Python
+invoice = client.invoices.update(
+    "inv_xxxxxxxx",
+    due_date="2025-03-01T00:00:00Z",
+    memo="Updated payment terms"
+)
+```
+
+</CodeGroup>
+
+## Approval Workflow
+
+### Submit for Approval
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/submit" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.invoices.submit('inv_xxxxxxxx');
+```
+
+```python Python
+client.invoices.submit("inv_xxxxxxxx")
+```
+
+</CodeGroup>
+
+### Approve Invoice
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/approve" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.invoices.approve('inv_xxxxxxxx');
+```
+
+```python Python
+client.invoices.approve("inv_xxxxxxxx")
+```
+
+</CodeGroup>
+
+### Reject Invoice
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/reject" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Line item pricing needs review"}'
+```
+
+```typescript TypeScript
+await revkeen.invoices.reject('inv_xxxxxxxx', {
+  reason: 'Line item pricing needs review',
+});
+```
+
+```python Python
+client.invoices.reject(
+    "inv_xxxxxxxx",
+    reason="Line item pricing needs review"
+)
+```
+
+</CodeGroup>
+
+## Sending Invoices
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/send" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.invoices.send('inv_xxxxxxxx');
+```
+
+```python Python
+client.invoices.send("inv_xxxxxxxx")
+```
+
+</CodeGroup>
+
+The customer receives an email with:
+- Invoice PDF attached
+- Payment link to complete payment online
+- Your business branding and contact information
+
+## Voiding Invoices
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/void" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Duplicate invoice"}'
+```
+
+```typescript TypeScript
+await revkeen.invoices.void('inv_xxxxxxxx', {
+  reason: 'Duplicate invoice',
+});
+```
+
+```python Python
+client.invoices.void(
+    "inv_xxxxxxxx",
+    reason="Duplicate invoice"
+)
+```
+
+</CodeGroup>
+
+<Info>
+  Voided invoices are preserved for audit purposes but won't appear in revenue reports.
+</Info>
+
+## Listing Invoices
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/invoices?customerId=cus_xxxxxxxx&status=sent" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const invoices = await revkeen.invoices.list({
+  customerId: 'cus_xxxxxxxx',
+  status: 'sent',
+});
+```
+
+```python Python
+invoices = client.invoices.list(
+    customer_id="cus_xxxxxxxx",
+    status="sent"
+)
+```
+
+</CodeGroup>
+
+### Query Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `customerId` | string | Filter by customer |
+| `status` | string | Filter by status |
+| `dueBefore` | string | Due date before (ISO 8601) |
+| `dueAfter` | string | Due date after (ISO 8601) |
+| `limit` | integer | Results per page |
+| `page` | integer | Page number |
+
+## Downloading PDF
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/pdf" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  --output invoice.pdf
+```
+
+```typescript TypeScript
+const pdfBuffer = await revkeen.invoices.getPdf('inv_xxxxxxxx');
+fs.writeFileSync('invoice.pdf', pdfBuffer);
+```
+
+```python Python
+pdf_bytes = client.invoices.get_pdf("inv_xxxxxxxx")
+with open("invoice.pdf", "wb") as f:
+    f.write(pdf_bytes)
+```
+
+</CodeGroup>
+
+## Webhook Events
+
+| Event | Description |
+|-------|-------------|
+| `invoice.created` | Invoice was created |
+| `invoice.updated` | Invoice details changed |
+| `invoice.sent` | Invoice was emailed |
+| `invoice.paid` | Invoice fully paid |
+| `invoice.voided` | Invoice was voided |
+| `invoice.overdue` | Invoice past due date |
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use the approval workflow">
+    Enable invoice approval for financial controls. This prevents accidental or unauthorized invoices from being sent.
+  </Accordion>
+  
+  <Accordion title="Set reasonable due dates">
+    Standard terms are Net 30, but consider shorter terms (Net 15) for better cash flow.
+  </Accordion>
+  
+  <Accordion title="Include detailed line items">
+    Clear descriptions help customers understand charges and reduce disputes.
+  </Accordion>
+  
+  <Accordion title="Automate reminders">
+    Configure automatic payment reminders for overdue invoices in your dashboard settings.
+  </Accordion>
+</AccordionGroup>
+
+## Related Guides
+
+<CardGroup cols={2}>
+  <Card
+    title="Taxes"
+    icon="receipt"
+    href="/guides/invoices/taxes"
+  >
+    Configure tax rates for invoices
+  </Card>
+  <Card
+    title="Customers"
+    icon="users"
+    href="/guides/customers/overview"
+  >
+    Manage customer billing info
+  </Card>
+</CardGroup>

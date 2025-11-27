@@ -1,0 +1,46 @@
+---
+title: "Approve Invoice"
+api: "POST /invoices/{invoiceId}/approve"
+description: "Approves a pending invoice"
+---
+
+<ParamField path="invoiceId" type="string" required>
+  The invoice ID (e.g., `inv_xxxxxxxx`)
+</ParamField>
+
+<Note>
+This moves the invoice from `pending_approval` to `approved` status. Approved invoices can then be sent to customers.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/invoices/inv_xxxxxxxx/approve" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const invoice = await revkeen.invoices.approve("inv_xxxxxxxx");
+```
+
+```python Python
+invoice = revkeen.invoices.approve("inv_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "inv_xxxxxxxx",
+    "invoiceNumber": "INV-2024-0001",
+    "customerId": "cus_xxxxxxxx",
+    "status": "approved",
+    "currency": "USD",
+    "totalMinor": 5292,
+    "dueDate": "2024-02-15T00:00:00Z",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-16T14:25:00Z"
+  }
+}
+```
+</ResponseExample>

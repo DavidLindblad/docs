@@ -1,0 +1,1692 @@
+openapi: 3.1.0
+info:
+  title: RevKeen API
+  version: 1.0.0
+  description: |
+    The RevKeen API allows you to manage customers, products, subscriptions, 
+    invoices, and payments programmatically.
+    
+    ## Authentication
+    
+    All API requests require authentication using a Bearer token:
+    
+    ```
+    Authorization: Bearer rk_live_your_api_key
+    ```
+    
+    ## Base URL
+    
+    ```
+    https://api.revkeen.com/v1
+    ```
+  contact:
+    name: RevKeen Support
+    email: support@revkeen.com
+    url: https://revkeen.com
+  license:
+    name: Proprietary
+    url: https://revkeen.com/terms
+  x-logo:
+    url: https://revkeen.com/logo.png
+    altText: RevKeen Logo
+
+servers:
+  - url: https://api.revkeen.com/v1
+    description: Production API
+  - url: https://api.staging.revkeen.com/v1
+    description: Staging API (test mode)
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Customers
+    description: Manage customer profiles
+  - name: Products
+    description: Create and manage products
+  - name: Subscriptions
+    description: Handle recurring billing
+  - name: Invoices
+    description: Create and manage invoices
+  - name: Checkout
+    description: Create checkout sessions
+  - name: Webhooks
+    description: Manage webhook endpoints
+
+paths:
+  /customers:
+    get:
+      operationId: listCustomers
+      summary: List customers
+      description: Returns a paginated list of customers
+      tags:
+        - Customers
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: email
+          in: query
+          description: Filter by email address
+          schema:
+            type: string
+            format: email
+        - name: search
+          in: query
+          description: Search by name or email
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    
+    post:
+      operationId: createCustomer
+      summary: Create a customer
+      description: Creates a new customer
+      tags:
+        - Customers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreateRequest'
+      responses:
+        '201':
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /customers/{customerId}:
+    get:
+      operationId: getCustomer
+      summary: Retrieve a customer
+      description: Retrieves a customer by ID
+      tags:
+        - Customers
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    patch:
+      operationId: updateCustomer
+      summary: Update a customer
+      description: Updates an existing customer
+      tags:
+        - Customers
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerUpdateRequest'
+      responses:
+        '200':
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      operationId: deleteCustomer
+      summary: Delete a customer
+      description: Deletes a customer
+      tags:
+        - Customers
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdParam'
+      responses:
+        '204':
+          description: Customer deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /products:
+    get:
+      operationId: listProducts
+      summary: List products
+      description: Returns a paginated list of products
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: kind
+          in: query
+          description: Filter by product kind
+          schema:
+            $ref: '#/components/schemas/ProductKind'
+        - name: isActive
+          in: query
+          description: Filter by active status
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    post:
+      operationId: createProduct
+      summary: Create a product
+      description: Creates a new product
+      tags:
+        - Products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreateRequest'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /products/{productId}:
+    get:
+      operationId: getProduct
+      summary: Retrieve a product
+      description: Retrieves a product by ID
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/ProductIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    patch:
+      operationId: updateProduct
+      summary: Update a product
+      description: Updates an existing product
+      tags:
+        - Products
+      parameters:
+        - $ref: '#/components/parameters/ProductIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdateRequest'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /subscriptions:
+    get:
+      operationId: listSubscriptions
+      summary: List subscriptions
+      description: Returns a paginated list of subscriptions
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: customerId
+          in: query
+          description: Filter by customer ID
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            $ref: '#/components/schemas/SubscriptionStatus'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    post:
+      operationId: createSubscription
+      summary: Create a subscription
+      description: Creates a new subscription
+      tags:
+        - Subscriptions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCreateRequest'
+      responses:
+        '201':
+          description: Subscription created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /subscriptions/{subscriptionId}:
+    get:
+      operationId: getSubscription
+      summary: Retrieve a subscription
+      description: Retrieves a subscription by ID
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    patch:
+      operationId: updateSubscription
+      summary: Update a subscription
+      description: Updates an existing subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionUpdateRequest'
+      responses:
+        '200':
+          description: Subscription updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /subscriptions/{subscriptionId}/cancel:
+    post:
+      operationId: cancelSubscription
+      summary: Cancel a subscription
+      description: Cancels a subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionIdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cancelAtPeriodEnd:
+                  type: boolean
+                  description: Cancel at end of current period
+                  default: true
+      responses:
+        '200':
+          description: Subscription cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /subscriptions/{subscriptionId}/pause:
+    post:
+      operationId: pauseSubscription
+      summary: Pause a subscription
+      description: Pauses a subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionIdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resumeAt:
+                  type: string
+                  format: date-time
+                  description: Optional date to auto-resume
+      responses:
+        '200':
+          description: Subscription paused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /subscriptions/{subscriptionId}/resume:
+    post:
+      operationId: resumeSubscription
+      summary: Resume a subscription
+      description: Resumes a paused subscription
+      tags:
+        - Subscriptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionIdParam'
+      responses:
+        '200':
+          description: Subscription resumed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: List invoices
+      description: Returns a paginated list of invoices
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: customerId
+          in: query
+          description: Filter by customer ID
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Filter by status
+          schema:
+            $ref: '#/components/schemas/InvoiceStatus'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    post:
+      operationId: createInvoice
+      summary: Create an invoice
+      description: Creates a new invoice
+      tags:
+        - Invoices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceCreateRequest'
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      summary: Retrieve an invoice
+      description: Retrieves an invoice by ID
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    patch:
+      operationId: updateInvoice
+      summary: Update an invoice
+      description: Updates an existing invoice (draft only)
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceUpdateRequest'
+      responses:
+        '200':
+          description: Invoice updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /invoices/{invoiceId}/submit:
+    post:
+      operationId: submitInvoice
+      summary: Submit invoice for approval
+      description: Submits a draft invoice for approval
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      responses:
+        '200':
+          description: Invoice submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices/{invoiceId}/approve:
+    post:
+      operationId: approveInvoice
+      summary: Approve an invoice
+      description: Approves a pending invoice
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      responses:
+        '200':
+          description: Invoice approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices/{invoiceId}/send:
+    post:
+      operationId: sendInvoice
+      summary: Send an invoice
+      description: Sends an approved invoice to the customer
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      responses:
+        '200':
+          description: Invoice sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices/{invoiceId}/void:
+    post:
+      operationId: voidInvoice
+      summary: Void an invoice
+      description: Voids an invoice
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: Reason for voiding
+      responses:
+        '200':
+          description: Invoice voided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /invoices/{invoiceId}/pdf:
+    get:
+      operationId: getInvoicePdf
+      summary: Download invoice PDF
+      description: Downloads the invoice as a PDF
+      tags:
+        - Invoices
+      parameters:
+        - $ref: '#/components/parameters/InvoiceIdParam'
+      responses:
+        '200':
+          description: PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /checkout-sessions:
+    post:
+      operationId: createCheckoutSession
+      summary: Create a checkout session
+      description: Creates a new checkout session
+      tags:
+        - Checkout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutSessionCreateRequest'
+      responses:
+        '201':
+          description: Checkout session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSessionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /checkout-sessions/{sessionId}:
+    get:
+      operationId: getCheckoutSession
+      summary: Retrieve a checkout session
+      description: Retrieves a checkout session by ID
+      tags:
+        - Checkout
+      parameters:
+        - $ref: '#/components/parameters/SessionIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSessionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /checkout-sessions/{sessionId}/expire:
+    post:
+      operationId: expireCheckoutSession
+      summary: Expire a checkout session
+      description: Expires an open checkout session
+      tags:
+        - Checkout
+      parameters:
+        - $ref: '#/components/parameters/SessionIdParam'
+      responses:
+        '200':
+          description: Session expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSessionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /webhooks:
+    get:
+      operationId: listWebhooks
+      summary: List webhook endpoints
+      description: Returns a list of webhook endpoints
+      tags:
+        - Webhooks
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    
+    post:
+      operationId: createWebhook
+      summary: Create a webhook endpoint
+      description: Creates a new webhook endpoint
+      tags:
+        - Webhooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookCreateRequest'
+      responses:
+        '201':
+          description: Webhook created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /webhooks/{webhookId}:
+    get:
+      operationId: getWebhook
+      summary: Retrieve a webhook endpoint
+      description: Retrieves a webhook endpoint by ID
+      tags:
+        - Webhooks
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdParam'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    patch:
+      operationId: updateWebhook
+      summary: Update a webhook endpoint
+      description: Updates an existing webhook endpoint
+      tags:
+        - Webhooks
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookUpdateRequest'
+      responses:
+        '200':
+          description: Webhook updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      operationId: deleteWebhook
+      summary: Delete a webhook endpoint
+      description: Deletes a webhook endpoint
+      tags:
+        - Webhooks
+      parameters:
+        - $ref: '#/components/parameters/WebhookIdParam'
+      responses:
+        '204':
+          description: Webhook deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: API key authentication using Bearer token
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      description: Page number
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    
+    LimitParam:
+      name: limit
+      in: query
+      description: Items per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    
+    CustomerIdParam:
+      name: customerId
+      in: path
+      required: true
+      description: Customer ID
+      schema:
+        type: string
+        example: cus_xxxxxxxx
+    
+    ProductIdParam:
+      name: productId
+      in: path
+      required: true
+      description: Product ID
+      schema:
+        type: string
+        example: prod_xxxxxxxx
+    
+    SubscriptionIdParam:
+      name: subscriptionId
+      in: path
+      required: true
+      description: Subscription ID
+      schema:
+        type: string
+        example: sub_xxxxxxxx
+    
+    InvoiceIdParam:
+      name: invoiceId
+      in: path
+      required: true
+      description: Invoice ID
+      schema:
+        type: string
+        example: inv_xxxxxxxx
+    
+    SessionIdParam:
+      name: sessionId
+      in: path
+      required: true
+      description: Checkout session ID
+      schema:
+        type: string
+        example: chk_xxxxxxxx
+    
+    WebhookIdParam:
+      name: webhookId
+      in: path
+      required: true
+      description: Webhook endpoint ID
+      schema:
+        type: string
+        example: whk_xxxxxxxx
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: unauthorized
+              message: Invalid API key provided
+              status: 401
+    
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    
+    RateLimited:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: rate_limited
+              message: Too many requests
+              status: 429
+              details:
+                retryAfter: 60
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Machine-readable error code
+            message:
+              type: string
+              description: Human-readable error message
+            status:
+              type: integer
+              description: HTTP status code
+            details:
+              type: object
+              description: Additional error details
+          required:
+            - code
+            - message
+            - status
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          description: Current page number
+        limit:
+          type: integer
+          description: Items per page
+        total:
+          type: integer
+          description: Total number of items
+        totalPages:
+          type: integer
+          description: Total number of pages
+
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postalCode:
+          type: string
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 country code
+
+    # Customer schemas
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique customer identifier
+          example: cus_xxxxxxxx
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        phone:
+          type: string
+        companyName:
+          type: string
+        taxId:
+          type: string
+        billingAddress:
+          $ref: '#/components/schemas/Address'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - createdAt
+        - updatedAt
+
+    CustomerCreateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        phone:
+          type: string
+        companyName:
+          type: string
+        taxId:
+          type: string
+        billingAddress:
+          $ref: '#/components/schemas/Address'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - email
+
+    CustomerUpdateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        phone:
+          type: string
+        companyName:
+          type: string
+        taxId:
+          type: string
+        billingAddress:
+          $ref: '#/components/schemas/Address'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+
+    CustomerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Customer'
+
+    CustomerListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    # Product schemas
+    ProductKind:
+      type: string
+      enum:
+        - one_time
+        - subscription
+      description: Product type
+
+    PricingModel:
+      type: string
+      enum:
+        - flat
+        - recurring
+        - usage
+        - tiered
+      description: Pricing model
+
+    BillingInterval:
+      type: string
+      enum:
+        - day
+        - week
+        - month
+        - quarter
+        - half_year
+        - year
+      description: Billing interval
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          example: prod_xxxxxxxx
+        productId:
+          type: string
+          description: Custom product identifier
+        name:
+          type: string
+        description:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ProductKind'
+        pricingModel:
+          $ref: '#/components/schemas/PricingModel'
+        amountMinor:
+          type: integer
+          description: Price in minor units (cents)
+        currency:
+          type: string
+          description: ISO 4217 currency code
+        interval:
+          $ref: '#/components/schemas/BillingInterval'
+        intervalCount:
+          type: integer
+          minimum: 1
+        trialDays:
+          type: integer
+        isActive:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductCreateRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ProductKind'
+        pricingModel:
+          $ref: '#/components/schemas/PricingModel'
+        amountMinor:
+          type: integer
+        currency:
+          type: string
+        interval:
+          $ref: '#/components/schemas/BillingInterval'
+        intervalCount:
+          type: integer
+          default: 1
+        trialDays:
+          type: integer
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - name
+        - kind
+        - amountMinor
+        - currency
+
+    ProductUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        amountMinor:
+          type: integer
+        isActive:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+
+    ProductResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Product'
+
+    ProductListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    # Subscription schemas
+    SubscriptionStatus:
+      type: string
+      enum:
+        - incomplete
+        - incomplete_expired
+        - trialing
+        - active
+        - past_due
+        - unpaid
+        - paused
+        - cancelled
+        - expired
+      description: Subscription status
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+          example: sub_xxxxxxxx
+        customerId:
+          type: string
+        productId:
+          type: string
+        status:
+          $ref: '#/components/schemas/SubscriptionStatus'
+        currentPeriodStart:
+          type: string
+          format: date-time
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        cancelAtPeriodEnd:
+          type: boolean
+        cancelledAt:
+          type: string
+          format: date-time
+        trialStart:
+          type: string
+          format: date-time
+        trialEnd:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SubscriptionCreateRequest:
+      type: object
+      properties:
+        customerId:
+          type: string
+        productId:
+          type: string
+        trialDays:
+          type: integer
+        billingAnchor:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - customerId
+        - productId
+
+    SubscriptionUpdateRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+        proration:
+          type: string
+          enum:
+            - create_prorations
+            - none
+            - always_invoice
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Subscription'
+
+    SubscriptionListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    # Invoice schemas
+    InvoiceStatus:
+      type: string
+      enum:
+        - draft
+        - pending_approval
+        - approved
+        - sent
+        - partially_paid
+        - paid
+        - voided
+        - refunded
+        - partially_refunded
+      description: Invoice status
+
+    InvoiceLineItem:
+      type: object
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        quantity:
+          type: number
+        unitAmountMinor:
+          type: integer
+        totalMinor:
+          type: integer
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          example: inv_xxxxxxxx
+        invoiceNumber:
+          type: string
+        customerId:
+          type: string
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        currency:
+          type: string
+        subtotalMinor:
+          type: integer
+        taxMinor:
+          type: integer
+        discountMinor:
+          type: integer
+        totalMinor:
+          type: integer
+        amountPaidMinor:
+          type: integer
+        amountDueMinor:
+          type: integer
+        dueDate:
+          type: string
+          format: date-time
+        sentAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+        lineItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLineItem'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    InvoiceCreateRequest:
+      type: object
+      properties:
+        customerId:
+          type: string
+        currency:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        taxRate:
+          type: number
+        discountMinor:
+          type: integer
+        lineItems:
+          type: array
+          items:
+            type: object
+            properties:
+              description:
+                type: string
+              quantity:
+                type: number
+              unitAmountMinor:
+                type: integer
+            required:
+              - description
+              - quantity
+              - unitAmountMinor
+        memo:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - customerId
+        - currency
+        - lineItems
+
+    InvoiceUpdateRequest:
+      type: object
+      properties:
+        dueDate:
+          type: string
+          format: date-time
+        memo:
+          type: string
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+
+    InvoiceResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Invoice'
+
+    InvoiceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    # Checkout schemas
+    CheckoutMode:
+      type: string
+      enum:
+        - payment
+        - subscription
+        - setup
+      description: Checkout mode
+
+    CheckoutSession:
+      type: object
+      properties:
+        id:
+          type: string
+          example: chk_xxxxxxxx
+        url:
+          type: string
+          format: uri
+        status:
+          type: string
+          enum:
+            - open
+            - complete
+            - expired
+        mode:
+          $ref: '#/components/schemas/CheckoutMode'
+        customerId:
+          type: string
+        productId:
+          type: string
+        subscriptionId:
+          type: string
+        paymentId:
+          type: string
+        amountMinor:
+          type: integer
+        currency:
+          type: string
+        successUrl:
+          type: string
+          format: uri
+        cancelUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CheckoutSessionCreateRequest:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/CheckoutMode'
+        productId:
+          type: string
+        customerId:
+          type: string
+        customerEmail:
+          type: string
+          format: email
+        amountMinor:
+          type: integer
+        currency:
+          type: string
+        successUrl:
+          type: string
+          format: uri
+        cancelUrl:
+          type: string
+          format: uri
+        collectBillingAddress:
+          type: boolean
+        collectShippingAddress:
+          type: boolean
+        collectPhone:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - successUrl
+        - cancelUrl
+
+    CheckoutSessionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CheckoutSession'
+
+    # Webhook schemas
+    Webhook:
+      type: object
+      properties:
+        id:
+          type: string
+          example: whk_xxxxxxxx
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        secret:
+          type: string
+          description: Signing secret (only returned on creation)
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    WebhookCreateRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+      required:
+        - url
+        - events
+
+    WebhookUpdateRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        events:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+
+    WebhookResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Webhook'
+
+    WebhookListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Webhook'

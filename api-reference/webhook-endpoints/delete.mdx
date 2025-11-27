@@ -1,0 +1,34 @@
+---
+title: "Delete Webhook Endpoint"
+api: "DELETE /webhooks/{webhookId}"
+description: "Deletes a webhook endpoint"
+---
+
+<ParamField path="webhookId" type="string" required>
+  The webhook endpoint ID (e.g., `whk_xxxxxxxx`)
+</ParamField>
+
+<Warning>
+Deleting a webhook endpoint is irreversible. You will stop receiving events at this endpoint immediately.
+</Warning>
+
+<RequestExample>
+```bash cURL
+curl -X DELETE "https://api.revkeen.com/v1/webhooks/whk_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.webhooks.delete("whk_xxxxxxxx");
+```
+
+```python Python
+revkeen.webhooks.delete("whk_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+// Returns 204 No Content on success
+```
+</ResponseExample>

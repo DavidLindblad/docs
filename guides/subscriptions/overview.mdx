@@ -1,0 +1,415 @@
+---
+title: "Subscriptions Overview"
+description: "Manage recurring billing and the subscription lifecycle"
+---
+
+Subscriptions represent ongoing billing relationships between your business and customers. They automatically generate invoices and collect payments according to the product's billing schedule.
+
+## Subscription Object
+
+```json
+{
+  "id": "sub_xxxxxxxx",
+  "customerId": "cus_xxxxxxxx",
+  "productId": "prod_xxxxxxxx",
+  "status": "active",
+  "currentPeriodStart": "2025-01-15T00:00:00Z",
+  "currentPeriodEnd": "2025-02-15T00:00:00Z",
+  "cancelAtPeriodEnd": false,
+  "canceledAt": null,
+  "trialStart": "2025-01-01T00:00:00Z",
+  "trialEnd": "2025-01-15T00:00:00Z",
+  "metadata": {},
+  "createdAt": "2025-01-01T10:30:00Z",
+  "updatedAt": "2025-01-15T10:30:00Z"
+}
+```
+
+## Subscription Statuses
+
+| Status | Description |
+|--------|-------------|
+| `incomplete` | Initial setup not finished (e.g., payment failed) |
+| `incomplete_expired` | Setup period expired without completion |
+| `trialing` | In free trial period |
+| `active` | Actively billing |
+| `past_due` | Payment failed, retrying |
+| `unpaid` | All retry attempts exhausted |
+| `paused` | Temporarily suspended |
+| `cancelled` | Cancelled (may be `cancelAtPeriodEnd`) |
+| `expired` | Subscription term ended |
+
+## Subscription Lifecycle
+
+```mermaid
+graph LR
+    A[incomplete] --> B[trialing]
+    A --> C[active]
+    B --> C
+    C --> D[past_due]
+    D --> C
+    D --> E[unpaid]
+    C --> F[paused]
+    F --> C
+    C --> G[cancelled]
+    G --> H[expired]
+```
+
+<Steps>
+  <Step title="Creation">
+    Subscription starts in `incomplete` until first payment succeeds, or `trialing` if a trial is configured.
+  </Step>
+  <Step title="Active">
+    Once payment succeeds, the subscription becomes `active` and begins billing on schedule.
+  </Step>
+  <Step title="Renewal">
+    At each period end, RevKeen automatically generates an invoice and attempts payment.
+  </Step>
+  <Step title="Past Due">
+    If payment fails, status changes to `past_due`. RevKeen will retry based on your dunning settings.
+  </Step>
+  <Step title="Resolution">
+    Either payment succeeds (back to `active`), or retries exhaust and status becomes `unpaid` or `cancelled`.
+  </Step>
+</Steps>
+
+## Creating Subscriptions
+
+### Basic Subscription
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx"
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.create({
+  customerId: 'cus_xxxxxxxx',
+  productId: 'prod_xxxxxxxx',
+});
+```
+
+```python Python
+subscription = client.subscriptions.create(
+    customer_id="cus_xxxxxxxx",
+    product_id="prod_xxxxxxxx"
+)
+```
+
+</CodeGroup>
+
+### With Trial Period Override
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "trialDays": 30
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.create({
+  customerId: 'cus_xxxxxxxx',
+  productId: 'prod_xxxxxxxx',
+  trialDays: 30, // Override product's default trial
+});
+```
+
+```python Python
+subscription = client.subscriptions.create(
+    customer_id="cus_xxxxxxxx",
+    product_id="prod_xxxxxxxx",
+    trial_days=30
+)
+```
+
+</CodeGroup>
+
+### Starting from a Specific Date
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "billingAnchor": "2025-02-01T00:00:00Z"
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.create({
+  customerId: 'cus_xxxxxxxx',
+  productId: 'prod_xxxxxxxx',
+  billingAnchor: '2025-02-01T00:00:00Z',
+});
+```
+
+```python Python
+subscription = client.subscriptions.create(
+    customer_id="cus_xxxxxxxx",
+    product_id="prod_xxxxxxxx",
+    billing_anchor="2025-02-01T00:00:00Z"
+)
+```
+
+</CodeGroup>
+
+## Updating Subscriptions
+
+### Change Product (Upgrade/Downgrade)
+
+<CodeGroup>
+
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "productId": "prod_new_plan",
+    "proration": "create_prorations"
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.update('sub_xxxxxxxx', {
+  productId: 'prod_new_plan',
+  proration: 'create_prorations', // Calculate prorated charges
+});
+```
+
+```python Python
+subscription = client.subscriptions.update(
+    "sub_xxxxxxxx",
+    product_id="prod_new_plan",
+    proration="create_prorations"
+)
+```
+
+</CodeGroup>
+
+### Proration Options
+
+| Option | Description |
+|--------|-------------|
+| `create_prorations` | Calculate and apply prorated charges |
+| `none` | No proration, change applies at next renewal |
+| `always_invoice` | Create proration and invoice immediately |
+
+## Canceling Subscriptions
+
+### Cancel at Period End
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/cancel" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"cancelAtPeriodEnd": true}'
+```
+
+```typescript TypeScript
+await revkeen.subscriptions.cancel('sub_xxxxxxxx', {
+  cancelAtPeriodEnd: true,
+});
+```
+
+```python Python
+client.subscriptions.cancel(
+    "sub_xxxxxxxx",
+    cancel_at_period_end=True
+)
+```
+
+</CodeGroup>
+
+<Info>
+  With `cancelAtPeriodEnd: true`, the customer retains access until the current billing period ends.
+</Info>
+
+### Cancel Immediately
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/cancel" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"cancelAtPeriodEnd": false}'
+```
+
+```typescript TypeScript
+await revkeen.subscriptions.cancel('sub_xxxxxxxx', {
+  cancelAtPeriodEnd: false,
+});
+```
+
+```python Python
+client.subscriptions.cancel(
+    "sub_xxxxxxxx",
+    cancel_at_period_end=False
+)
+```
+
+</CodeGroup>
+
+<Warning>
+  Immediate cancellation ends access right away. Consider offering prorated refunds for a better customer experience.
+</Warning>
+
+## Pausing Subscriptions
+
+Temporarily suspend billing without canceling:
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/pause" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"resumeAt": "2025-03-01T00:00:00Z"}'
+```
+
+```typescript TypeScript
+await revkeen.subscriptions.pause('sub_xxxxxxxx', {
+  resumeAt: '2025-03-01T00:00:00Z', // Optional auto-resume date
+});
+```
+
+```python Python
+client.subscriptions.pause(
+    "sub_xxxxxxxx",
+    resume_at="2025-03-01T00:00:00Z"
+)
+```
+
+</CodeGroup>
+
+### Resume a Paused Subscription
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions/sub_xxxxxxxx/resume" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+await revkeen.subscriptions.resume('sub_xxxxxxxx');
+```
+
+```python Python
+client.subscriptions.resume("sub_xxxxxxxx")
+```
+
+</CodeGroup>
+
+## Listing Subscriptions
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/subscriptions?customerId=cus_xxxxxxxx&status=active" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const subscriptions = await revkeen.subscriptions.list({
+  customerId: 'cus_xxxxxxxx',
+  status: 'active',
+});
+```
+
+```python Python
+subscriptions = client.subscriptions.list(
+    customer_id="cus_xxxxxxxx",
+    status="active"
+)
+```
+
+</CodeGroup>
+
+### Query Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `customerId` | string | Filter by customer |
+| `productId` | string | Filter by product |
+| `status` | string | Filter by status |
+| `limit` | integer | Results per page |
+| `page` | integer | Page number |
+
+## Webhook Events
+
+Subscribe to these events to track subscription changes:
+
+| Event | Description |
+|-------|-------------|
+| `subscription.created` | New subscription started |
+| `subscription.updated` | Subscription details changed |
+| `subscription.cancelled` | Subscription was cancelled |
+| `subscription.paused` | Subscription was paused |
+| `subscription.resumed` | Subscription was resumed |
+| `subscription.trial_ending` | Trial ends in 3 days |
+| `subscription.past_due` | Payment failed |
+| `subscription.expired` | Subscription term ended |
+
+<Card title="Webhook Events" icon="webhook" href="/webhooks/events">
+  See all webhook events and their payloads
+</Card>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Handle failed payments gracefully">
+    Listen for `subscription.past_due` events and notify customers. Provide an easy way to update payment methods.
+  </Accordion>
+  
+  <Accordion title="Offer pause instead of cancel">
+    Give customers the option to pause subscriptions. This improves retention compared to outright cancellation.
+  </Accordion>
+  
+  <Accordion title="Use cancel at period end">
+    Default to `cancelAtPeriodEnd: true` to honor the time customers have paid for.
+  </Accordion>
+  
+  <Accordion title="Track with metadata">
+    Use subscription metadata to store internal IDs, tracking info, or feature flags.
+  </Accordion>
+</AccordionGroup>
+
+## Related Guides
+
+<CardGroup cols={2}>
+  <Card
+    title="Products"
+    icon="tag"
+    href="/guides/products/overview"
+  >
+    Create subscription products
+  </Card>
+  <Card
+    title="Invoices"
+    icon="file-invoice"
+    href="/guides/invoices/overview"
+  >
+    View subscription invoices
+  </Card>
+</CardGroup>

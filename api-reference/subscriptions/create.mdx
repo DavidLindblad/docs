@@ -1,0 +1,79 @@
+---
+title: "Create Subscription"
+api: "POST /subscriptions"
+description: "Creates a new subscription"
+---
+
+<ParamField body="customerId" type="string" required>
+  The customer ID
+</ParamField>
+
+<ParamField body="productId" type="string" required>
+  The product ID (must be a subscription product)
+</ParamField>
+
+<ParamField body="trialDays" type="integer">
+  Override the default trial period (in days)
+</ParamField>
+
+<ParamField body="billingAnchor" type="string">
+  ISO 8601 date to anchor billing cycles to
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Arbitrary key-value metadata
+</ParamField>
+
+<Note>
+The customer must have a valid payment method on file for the subscription to activate after the trial period.
+</Note>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/subscriptions" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "trialDays": 14
+  }'
+```
+
+```typescript TypeScript
+const subscription = await revkeen.subscriptions.create({
+  customerId: "cus_xxxxxxxx",
+  productId: "prod_xxxxxxxx",
+  trialDays: 14,
+});
+```
+
+```python Python
+subscription = revkeen.subscriptions.create(
+    customer_id="cus_xxxxxxxx",
+    product_id="prod_xxxxxxxx",
+    trial_days=14,
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "sub_xxxxxxxx",
+    "customerId": "cus_xxxxxxxx",
+    "productId": "prod_xxxxxxxx",
+    "status": "trialing",
+    "currentPeriodStart": "2024-01-15T00:00:00Z",
+    "currentPeriodEnd": "2024-01-29T00:00:00Z",
+    "cancelAtPeriodEnd": false,
+    "trialStart": "2024-01-15T00:00:00Z",
+    "trialEnd": "2024-01-29T00:00:00Z",
+    "metadata": {},
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

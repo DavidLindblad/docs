@@ -1,0 +1,50 @@
+---
+title: "Retrieve Product"
+api: "GET /products/{productId}"
+description: "Retrieves a product by ID"
+---
+
+<ParamField path="productId" type="string" required>
+  The product ID (e.g., `prod_xxxxxxxx`)
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/products/prod_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key"
+```
+
+```typescript TypeScript
+const product = await revkeen.products.retrieve("prod_xxxxxxxx");
+```
+
+```python Python
+product = revkeen.products.retrieve("prod_xxxxxxxx")
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "prod_xxxxxxxx",
+    "productId": "pro-monthly",
+    "name": "Pro Plan",
+    "description": "Professional features for growing teams",
+    "kind": "subscription",
+    "pricingModel": "recurring",
+    "amountMinor": 4900,
+    "currency": "USD",
+    "interval": "month",
+    "intervalCount": 1,
+    "trialDays": 14,
+    "isActive": true,
+    "metadata": {
+      "features": "unlimited_users,priority_support"
+    },
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

@@ -1,0 +1,101 @@
+---
+title: "Create Webhook Endpoint"
+api: "POST /webhooks"
+description: "Creates a new webhook endpoint"
+---
+
+<ParamField body="url" type="string" required>
+  The URL to receive webhook events (must be HTTPS)
+</ParamField>
+
+<ParamField body="events" type="array" required>
+  List of event types to subscribe to
+</ParamField>
+
+<Note>
+The signing secret is only returned once on creation. Store it securely - you won't be able to retrieve it again.
+</Note>
+
+### Available Events
+
+| Event Type | Description |
+|------------|-------------|
+| `customer.created` | Customer created |
+| `customer.updated` | Customer updated |
+| `customer.deleted` | Customer deleted |
+| `subscription.created` | Subscription created |
+| `subscription.activated` | Subscription activated |
+| `subscription.renewed` | Subscription renewed |
+| `subscription.cancelled` | Subscription cancelled |
+| `subscription.paused` | Subscription paused |
+| `subscription.resumed` | Subscription resumed |
+| `invoice.created` | Invoice created |
+| `invoice.sent` | Invoice sent |
+| `invoice.paid` | Invoice paid |
+| `invoice.payment_failed` | Payment failed |
+| `checkout.completed` | Checkout completed |
+| `checkout.expired` | Checkout expired |
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://api.revkeen.com/v1/webhooks" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/webhooks/revkeen",
+    "events": [
+      "invoice.paid",
+      "subscription.created",
+      "subscription.cancelled"
+    ]
+  }'
+```
+
+```typescript TypeScript
+const webhook = await revkeen.webhooks.create({
+  url: "https://example.com/webhooks/revkeen",
+  events: [
+    "invoice.paid",
+    "subscription.created",
+    "subscription.cancelled",
+  ],
+});
+
+// Store the secret securely
+console.log("Webhook secret:", webhook.secret);
+```
+
+```python Python
+webhook = revkeen.webhooks.create(
+    url="https://example.com/webhooks/revkeen",
+    events=[
+        "invoice.paid",
+        "subscription.created",
+        "subscription.cancelled",
+    ],
+)
+
+# Store the secret securely
+print("Webhook secret:", webhook.secret)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "whk_xxxxxxxx",
+    "url": "https://example.com/webhooks/revkeen",
+    "events": [
+      "invoice.paid",
+      "subscription.created",
+      "subscription.cancelled"
+    ],
+    "secret": "whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "isActive": true,
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+</ResponseExample>

@@ -1,0 +1,80 @@
+---
+title: "Update Webhook Endpoint"
+api: "PATCH /webhooks/{webhookId}"
+description: "Updates an existing webhook endpoint"
+---
+
+<ParamField path="webhookId" type="string" required>
+  The webhook endpoint ID (e.g., `whk_xxxxxxxx`)
+</ParamField>
+
+<ParamField body="url" type="string">
+  The URL to receive webhook events
+</ParamField>
+
+<ParamField body="events" type="array">
+  List of event types to subscribe to
+</ParamField>
+
+<ParamField body="isActive" type="boolean">
+  Whether the endpoint is active
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH "https://api.revkeen.com/v1/webhooks/whk_xxxxxxxx" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [
+      "invoice.paid",
+      "invoice.payment_failed",
+      "subscription.created",
+      "subscription.cancelled"
+    ]
+  }'
+```
+
+```typescript TypeScript
+const webhook = await revkeen.webhooks.update("whk_xxxxxxxx", {
+  events: [
+    "invoice.paid",
+    "invoice.payment_failed",
+    "subscription.created",
+    "subscription.cancelled",
+  ],
+});
+```
+
+```python Python
+webhook = revkeen.webhooks.update(
+    "whk_xxxxxxxx",
+    events=[
+        "invoice.paid",
+        "invoice.payment_failed",
+        "subscription.created",
+        "subscription.cancelled",
+    ],
+)
+```
+</RequestExample>
+
+<ResponseExample>
+```json Response
+{
+  "data": {
+    "id": "whk_xxxxxxxx",
+    "url": "https://example.com/webhooks/revkeen",
+    "events": [
+      "invoice.paid",
+      "invoice.payment_failed",
+      "subscription.created",
+      "subscription.cancelled"
+    ],
+    "isActive": true,
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-16T14:20:00Z"
+  }
+}
+```
+</ResponseExample>

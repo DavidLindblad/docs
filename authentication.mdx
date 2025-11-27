@@ -1,0 +1,250 @@
+---
+title: "Authentication"
+description: "Secure your API requests with Bearer token authentication"
+---
+
+RevKeen uses Bearer token authentication for all API requests. Your API key authenticates your application and determines which resources you can access.
+
+## API Keys
+
+API keys are managed in your [RevKeen Dashboard](https://app.revkeen.com/settings/api-keys). Each key is scoped to a specific business and has configurable permissions.
+
+### Key Formats
+
+| Environment | Prefix | Purpose |
+|-------------|--------|---------|
+| Live | `rk_live_*` | Production transactions |
+| Test | `rk_test_*` | Development & testing |
+
+<Warning>
+  Never expose your API keys in client-side code, public repositories, or anywhere publicly accessible. Treat them like passwords.
+</Warning>
+
+## Making Authenticated Requests
+
+Include your API key in the `Authorization` header:
+
+```bash
+Authorization: Bearer rk_live_your_api_key
+```
+
+### Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.revkeen.com/v1/customers" \
+  -H "Authorization: Bearer rk_live_your_api_key" \
+  -H "Content-Type: application/json"
+```
+
+```typescript TypeScript
+import RevKeen from '@revkeen/sdk';
+
+const revkeen = new RevKeen({
+  apiKey: process.env.REVKEEN_API_KEY,
+});
+
+const customers = await revkeen.customers.list();
+```
+
+```python Python
+import os
+from revkeen import RevKeen
+
+client = RevKeen(api_key=os.environ["REVKEEN_API_KEY"])
+
+customers = client.customers.list()
+```
+
+</CodeGroup>
+
+## API Key Scopes
+
+API keys can be configured with specific scopes to limit access. This follows the principle of least privilege—only grant the permissions your application needs.
+
+### Available Scopes
+
+| Scope | Description |
+|-------|-------------|
+| `customers:read` | List and retrieve customer data |
+| `customers:write` | Create, update, and delete customers |
+| `products:read` | List and retrieve products |
+| `products:write` | Create, update, and delete products |
+| `subscriptions:read` | List and retrieve subscriptions |
+| `subscriptions:write` | Create, update, cancel, and manage subscriptions |
+| `invoices:read` | List and retrieve invoices |
+| `invoices:write` | Create, update, send, and void invoices |
+| `payments:read` | List and retrieve payments |
+| `payments:write` | Create refunds and manage payments |
+| `checkout:read` | List and retrieve checkout sessions |
+| `checkout:write` | Create checkout sessions and payment links |
+| `webhooks:read` | List and retrieve webhook endpoints |
+| `webhooks:write` | Create, update, and delete webhook endpoints |
+
+### Scope Patterns
+
+<AccordionGroup>
+  <Accordion title="Full Access">
+    For applications that need complete control:
+    
+    ```
+    customers:read, customers:write,
+    products:read, products:write,
+    subscriptions:read, subscriptions:write,
+    invoices:read, invoices:write,
+    payments:read, payments:write,
+    checkout:read, checkout:write,
+    webhooks:read, webhooks:write
+    ```
+  </Accordion>
+  
+  <Accordion title="Read-Only Dashboard">
+    For reporting or analytics integrations:
+    
+    ```
+    customers:read,
+    products:read,
+    subscriptions:read,
+    invoices:read,
+    payments:read
+    ```
+  </Accordion>
+  
+  <Accordion title="Checkout Only">
+    For applications that only create checkout sessions:
+    
+    ```
+    checkout:read, checkout:write,
+    products:read
+    ```
+  </Accordion>
+  
+  <Accordion title="Webhook Management">
+    For setting up and managing webhooks:
+    
+    ```
+    webhooks:read, webhooks:write
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Security Best Practices
+
+<Steps>
+  <Step title="Use Environment Variables">
+    Store API keys in environment variables, never in code:
+    
+    ```bash
+    # .env
+    REVKEEN_API_KEY=rk_live_your_api_key
+    ```
+  </Step>
+  
+  <Step title="Use Test Keys for Development">
+    Always use `rk_test_*` keys in development environments
+  </Step>
+  
+  <Step title="Rotate Keys Regularly">
+    Create new keys periodically and revoke old ones
+  </Step>
+  
+  <Step title="Limit Scopes">
+    Only request the scopes your application actually needs
+  </Step>
+  
+  <Step title="Monitor Usage">
+    Review API key activity in your dashboard for anomalies
+  </Step>
+</Steps>
+
+## Error Responses
+
+### Invalid or Missing API Key
+
+```json
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid API key provided",
+    "status": 401
+  }
+}
+```
+
+### Insufficient Permissions
+
+```json
+{
+  "error": {
+    "code": "forbidden",
+    "message": "API key does not have required scope: invoices:write",
+    "status": 403
+  }
+}
+```
+
+### Key Revoked or Expired
+
+```json
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "API key has been revoked",
+    "status": 401
+  }
+}
+```
+
+## Rate Limiting
+
+API requests are rate-limited to ensure fair usage:
+
+| Tier | Requests per minute |
+|------|---------------------|
+| Free | 60 |
+| Pro | 300 |
+| Enterprise | Custom |
+
+Rate limit headers are included in every response:
+
+```
+X-RateLimit-Limit: 300
+X-RateLimit-Remaining: 299
+X-RateLimit-Reset: 1673856000
+```
+
+When rate limited, you'll receive a `429 Too Many Requests` response:
+
+```json
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Too many requests. Please retry after 60 seconds.",
+    "status": 429
+  }
+}
+```
+
+<Info>
+  Contact sales for custom rate limits on the Enterprise tier.
+</Info>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card
+    title="Quickstart"
+    icon="rocket"
+    href="/quickstart"
+  >
+    Make your first API call
+  </Card>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference/overview"
+  >
+    Explore available endpoints
+  </Card>
+</CardGroup>
